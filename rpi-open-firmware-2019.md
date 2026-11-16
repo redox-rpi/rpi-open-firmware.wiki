@@ -1,6 +1,6 @@
 # rpi-open-firmware (2019) on the Pi 3B+
 
-First experiment ([redox-rpi#221](https://github.com/redox-rpi/redox-rpi/issues/221)), November 2026: how far upstream's firmware gets on our Pi 3B+. Its code is still in this repository (default branch). Our own firmware now replaces it ([Own firmware](Own-firmware)).
+First experiment ([#17](https://github.com/redox-rpi/rpi-open-firmware/issues/17)), November 2026: how far upstream's firmware gets on our Pi 3B+. Its code is still in this repository (default branch). Our own firmware now replaces it ([Own firmware](Own-firmware)).
 
 ## What it does
 

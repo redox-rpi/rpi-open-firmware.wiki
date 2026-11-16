@@ -7,8 +7,8 @@ redox-rpi's [architecture.md](https://github.com/redox-rpi/redox-rpi/blob/main/d
 day-to-day boot state in its [boot topic](https://github.com/redox-rpi/redox-rpi/blob/main/docs/topics/boot.md), our
 firmware in [Own firmware](Own-firmware). The v0.6.0 and end-goal
 sections are proposals; the maintainer decides them
-([redox-rpi#230](https://github.com/redox-rpi/redox-rpi/issues/230),
-[#333](https://github.com/redox-rpi/redox-rpi/issues/333)).
+([#18](https://github.com/redox-rpi/rpi-open-firmware/issues/18),
+[#19](https://github.com/redox-rpi/rpi-open-firmware/issues/19)).
 
 ## The Broadcom pieces and what we know about them
 
@@ -20,7 +20,7 @@ starts first and owns clocks, memory and display, and the four
 |---|---|---|---|---|
 | Boot ROM | VPU | in the chip, closed | Looks for `bootcode.bin` on SD, then USB or the network (network boot is in ROM on the 3B+). Loads at most 128 KiB into the L2 cache at `0x80000000` and jumps to `0x80000200`. Never writes the OTP. | Yes, always: it cannot be replaced, and it cannot be broken either. |
 | `bootcode.bin` | VPU, L2 cache | closed, 52 KB (1.20260915) | Sets the PLLs and brings up the 1 GB SDRAM, then loads `start*.elf`. We have behaviour notes from an internal disassembly (register order and values, not published). Our M1 does the same job and passed on the Pi. | Today yes. Our own one (M1) works; see v0.5 dev below. |
-| `start_cd.elf` + `fixup_cd.dat` | VPU, SDRAM | closed; ThreadX RTOS | Reads `config.txt`, sets clocks, splits memory (`gpu_mem=16` picks the cut-down `_cd` variant), sets up HDMI and the framebuffer, fills in the devicetree (memory, MAC, serial), loads the kernel, starts the ARM. **Keeps running** and answers the mailbox (below). `fixup*.dat` is the relocation data that matches the memory split. | Yes. This is the big one: replacing it is #230 M2 to M4. |
+| `start_cd.elf` + `fixup_cd.dat` | VPU, SDRAM | closed; ThreadX RTOS | Reads `config.txt`, sets clocks, splits memory (`gpu_mem=16` picks the cut-down `_cd` variant), sets up HDMI and the framebuffer, fills in the devicetree (memory, MAC, serial), loads the kernel, starts the ARM. **Keeps running** and answers the mailbox (below). `fixup*.dat` is the relocation data that matches the memory split. | Yes. This is the big one: replacing it is #18 M2 to M4. |
 | `armstub8` | ARM, EL3 | built into `start*.elf`; source BSD ([`armstub8.S`](https://github.com/raspberrypi/tools/blob/master/armstubs/armstub8.S)) | Timer frequency, SMP bit, EL3 to EL2, parks cores 1–3 in the spin table. | Our own build of the BSD source (`armstub8-redox.bin`) booted on the Pi; not used by any image yet. |
 | Devicetree `bcm2710-rpi-3-b-plus.dtb` + overlays | read by the firmware | open (Raspberry Pi Linux tree) | Hardware description; the firmware adds memory size, MAC and serial at boot. | Yes, but it is open source. |
 | `LICENCE.broadcom` | – | – | The terms under which the closed files may be passed on. | Must ship with every card that carries Broadcom files. |
@@ -28,7 +28,7 @@ starts first and owns clocks, memory and display, and the four
 **What `start.elf` does after boot (the mailbox).** Several of our parts
 ask the running VPU firmware for things over the mailbox property
 interface. Each of these breaks the day `start.elf` is gone, unless our
-own VPU code answers instead (#230 M3, M4):
+own VPU code answers instead (#18 M3, M4):
 
 | Who asks | For what |
 |---|---|
@@ -122,7 +122,7 @@ flowchart LR
 
 ### v0.6 dev target (proposal)
 
-#230 M2: our `bootcode.bin` loads a 64-bit ARM stub, U-Boot and the
+#18 M2: our `bootcode.bin` loads a 64-bit ARM stub, U-Boot and the
 devicetree from the SD card and starts the ARM itself, with no Broadcom
 code at all after the Boot ROM, chosen from the selector's monitor:
 
@@ -146,11 +146,11 @@ The alternative already ran on our Pi: librerpi's lk-overlay replaces
 ARM in AArch64 and reached our 64-bit test program (Pi tests #253 and
 #269, with three small patches; [lk-overlay](lk-overlay)). Its
 mailbox server answers only a few requests, and it builds with warnings
-allowed, which is why #230 chose our own code.
+allowed, which is why #18 chose our own code.
 
 ## End goal (maintainer's decision)
 
-#230 states the goal: replace **all** of Broadcom's closed boot pieces;
+#18 states the goal: replace **all** of Broadcom's closed boot pieces;
 only the Boot ROM stays. In steps:
 
 ![Steps towards no Broadcom code after the Boot ROM](images/boot-chain-end-goal.svg)
@@ -171,7 +171,7 @@ and desktop, and at M5 for 3D.
 
 Open questions for the maintainer:
 
-- Whether the firmware becomes a project of its own (#333).
+- Whether the firmware becomes a project of its own (#19).
 - Whether we build M3 and M4 ourselves or take lk-overlay's mailbox
   server and display code as a base.
 - From which release a card may carry our firmware: only once M3 and M4

@@ -1,4 +1,4 @@
-# Our own firmware (redox-rpi#230)
+# Our own firmware (#18)
 
 On 2026-11-07 the maintainer decided to replace **all** of Broadcom's
 closed boot pieces (`bootcode.bin`, `start*.elf` with `fixup*.dat`,

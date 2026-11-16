@@ -11,7 +11,7 @@ Pages that have to change together with the code stay in the repository: how to 
 | [Models](Models) | The Pi models and what is on each board: chip, cores, memory, USB, network, Wi-Fi, our test boards |
 | [Broadcom](Broadcom) | Broadcom's firmware per model, every closed piece, and one page per file |
 | [Boot chain](Boot-chain) | Broadcom's boot pieces, how each redox-rpi release starts, the steps to the end goal |
-| [Own firmware](Own-firmware) | Our firmware ([redox-rpi#230](https://github.com/redox-rpi/redox-rpi/issues/230)): milestones, monitor, boot selector, ARM start, findings |
+| [Own firmware](Own-firmware) | Our firmware ([#18](https://github.com/redox-rpi/rpi-open-firmware/issues/18)): milestones, monitor, boot selector, ARM start, findings |
 | [rpi-open-firmware (2019)](rpi-open-firmware-2019) | Upstream's firmware on our Pi 3B+, and the 3B+ risks |
 | [lk-overlay](lk-overlay) | librerpi/lk-overlay on our Pi 3B+, with our three patches |
 | [Sources](Sources) | Every outside source with its last change and whether we watch it |
@@ -24,4 +24,4 @@ Pages that have to change together with the code stay in the repository: how to 
 
 ## Test results
 
-Pi test results are in the redox-rpi/pi-tests [queue (Done)](https://github.com/redox-rpi/pi-tests/blob/main/queue.md#done) and its [reports](https://github.com/redox-rpi/pi-tests/tree/main/reports). The firmware's milestones are tracked in [redox-rpi#230](https://github.com/redox-rpi/redox-rpi/issues/230).
+Pi test results are in the redox-rpi/pi-tests [queue (Done)](https://github.com/redox-rpi/pi-tests/blob/main/queue.md#done) and its [reports](https://github.com/redox-rpi/pi-tests/tree/main/reports). The firmware's milestones are tracked in [#18](https://github.com/redox-rpi/rpi-open-firmware/issues/18).
