@@ -58,13 +58,35 @@ structure of Broadcom's firmware source tree:
 | `interface/mmal` | 8 | MMAL, the media interface on top of VCHIQ |
 | `middleware/openmaxil` | 19 | OpenMAX IL components: `camera`, `isp`, `video_decode`, `video_encode`, `video_render`, `image_encode`, `resize`, `egl_render`, `hvs`, … |
 | `codecs/video`, `codecs/image` | 30 | hardware video decoding (H.263, H.264, MPEG-4, MPEG-2, VC-1), H.264 encoding, JPEG en/decoding |
-| `middleware/khronos` | 3 | the VPU side of the old closed OpenGL ES / EGL / OpenWF stack |
+| `middleware/khronos` | 3 | the VPU side of Broadcom's closed OpenGL ES / EGL / OpenVG / OpenWF stack ("legacy"; see [3D: the old and the new way](#3d-the-old-and-the-new-way)) |
 | `middleware/dispmanx`, `hdmi`, `vec` | 4 | display: layer manager, HDMI (EDID, CEC), composite video (VEC) |
 | `middleware/powerman` | 2 | clocks, voltages, temperature, throttling |
 | `middleware/audioplus` | 2 | audio to the jack (PWM) and to HDMI |
 | `middleware/ISP`, `helpers/cam_alloc` | 2 | camera image processing |
 | `filesystem` | 3 | FAT access to the boot partition, and file access for the ARM (`filesys_vchi`) |
 | `middleware/dlloader` | 1 | loads further VPU code at run time (`dlopen`) |
+
+### 3D: the old and the new way
+
+**Broadcom's way (in `start.elf`, the "legacy" driver).** Programs on the
+ARM call OpenGL ES through Broadcom's libraries (`/opt/vc`). The calls go
+over VCHIQ to the VPU, and code on the VPU drives the 3D unit (V3D). It
+offers OpenGL ES 2.0, EGL and OpenVG, but no desktop OpenGL. Pictures go
+out through Dispmanx, not X11 or Wayland. The GPU memory is a fixed block
+(`gpu_mem`) that the ARM loses. Raspberry Pi deprecated this way in 2021
+(Raspberry Pi OS Bullseye); the Pi 4 and 5 don't have it any more.
+
+**Linux's way today (Mesa `vc4` with KMS).** The driver runs entirely on
+the ARM and drives V3D directly; the VPU has no part in 3D. It offers
+OpenGL ES 2.0 and OpenGL 2.1, works with X11 and Wayland, and shares
+memory with the ARM (CMA). It is open and maintained. Speed is about the
+same; the old stack was faster in a few cases (video layers, some games)
+because Broadcom tuned it for the chip.
+
+**For us:** the old stack is closed and needs `start.elf`, so we cannot
+use it. Our firmware only has to do for 3D what Linux needs from a
+firmware: power and clock V3D and leave it memory (milestone M5). The
+driver itself runs on the ARM, after Mesa `vc4` (redox-rpi/vc4d).
 
 **`config.txt`:** this file knows all the keys of the official
 documentation and many that aren't in it (about 1,500 key-like strings; not all are
