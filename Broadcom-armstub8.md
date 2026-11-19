@@ -39,4 +39,4 @@ Zero needs none.
 
 Our own `armstub8` (PR #4, branch `armstub8`) is built from the same
 source and keeps the layout `start.elf` patches, so both firmwares can
-use it; see [Own firmware](Own-firmware#m2-arm-start-and-armstub8).
+use it; see [Open Firmware Next](Open-Firmware-Next#m2-arm-start-and-armstub8).

@@ -70,7 +70,7 @@ U-Boot reads board, memory and MAC address; `rpi-boot-stub` turns on USB
 power; `rpi-firmwared` reads temperature and sets the ARM clock;
 `rpi-fbd` asks for a framebuffer; `rpi-update` uses tryboot. All of this
 is in `start_cd.elf`. Which of these requests our own firmware answers:
-[Own firmware](Own-firmware).
+[Open Firmware Next](Open-Firmware-Next).
 
 ## Seen on the Pi
 

@@ -1,12 +1,14 @@
 **[Home](Home)**
 
-**Boot and firmware**
+**Open Firmware Next**
+- [Now and history](Open-Firmware-Next)
 - [Boot chain](Boot-chain)
-- [Own firmware](Own-firmware)
-- [Models](Models)
+- [Project 3](https://github.com/orgs/redox-rpi/projects/3)
+- [v0.1.0 status](https://github.com/redox-rpi/rpi-open-firmware/issues/63)
 
-**Broadcom's files**
-- [Overview](Broadcom)
+**Background**
+- [Models](Models)
+- [Broadcom](Broadcom)
 - [bootcode.bin](Broadcom-bootcode-bin)
 - [start.elf](Broadcom-start-elf)
 - [start_cd.elf](Broadcom-start_cd-elf)
@@ -19,14 +21,17 @@
 - [mmc overlay](Broadcom-overlay-mmc)
 - [licence](Broadcom-licence)
 
-**Other firmware and tools**
-- [rpi-open-firmware (2019)](rpi-open-firmware-2019)
-- [lk-overlay](lk-overlay)
+**Tools**
+- [Tools](Tools)
 - [VPU compiler](VPU-compiler)
 - [socdump](Socdump)
+
+**Sources**
 - [Sources](Sources)
+- [rpi-open-firmware (2019)](rpi-open-firmware-2019)
+- [lk-overlay](lk-overlay)
 
 **Elsewhere**
-- [Hardware (redox-rpi wiki)](https://github.com/redox-rpi/redox-rpi/wiki)
 - [Repository](https://github.com/redox-rpi/rpi-open-firmware)
+- [Hardware (redox-rpi wiki)](https://github.com/redox-rpi/redox-rpi/wiki)
 - [Pi tests](https://github.com/redox-rpi/pi-tests)

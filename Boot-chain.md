@@ -5,7 +5,7 @@ redox-rpi release, which of them come from Broadcom, and the steps
 towards no Broadcom code after the Boot ROM. Per-piece reference in
 redox-rpi's [architecture.md](https://github.com/redox-rpi/redox-rpi/blob/main/docs/architecture.md#what-runs-where),
 day-to-day boot state in its [boot topic](https://github.com/redox-rpi/redox-rpi/blob/main/docs/topics/boot.md), our
-firmware in [Own firmware](Own-firmware). The v0.6.0 and end-goal
+firmware in [Open Firmware Next](Open-Firmware-Next). The v0.6.0 and end-goal
 sections are proposals; the maintainer decides them
 ([#18](https://github.com/redox-rpi/rpi-open-firmware/issues/18),
 [#19](https://github.com/redox-rpi/rpi-open-firmware/issues/19)).

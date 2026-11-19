@@ -81,7 +81,7 @@ kernels are unpacked.
 model, revision, MAC address, serial number, memory split, clocks and
 voltages, temperature, power domains, framebuffer, GPIO expander, boot
 state. Which of these redox-rpi uses, and which our firmware answers
-already: [Own firmware](Own-firmware),
+already: [Open Firmware Next](Open-Firmware-Next),
 [Boot chain](Boot-chain).
 
 ## What it does at boot

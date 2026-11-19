@@ -83,6 +83,6 @@ same steps:
 ## Related
 
 Our own open `bootcode.bin` does steps 1–3 and 5–6:
-[Own firmware](Own-firmware). The boot selector on the test Pi's
+[Open Firmware Next](Open-Firmware-Next). The boot selector on the test Pi's
 card contains Broadcom's `bootcode.bin` unchanged and chains it when
 nobody presses Enter.

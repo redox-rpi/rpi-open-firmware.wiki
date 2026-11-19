@@ -37,7 +37,7 @@ and answers the ARM over the mailbox.
   them on unmodified; it says nothing about reading them.
 - Findings from our internal disassembly of `bootcode.bin` are behaviour
   only (register order, decisions), never code. They are in
-  [Own firmware](Own-firmware#findings-from-the-closed-bootcodebin)
+  [Open Firmware Next](Open-Firmware-Next#findings-from-the-closed-bootcodebin)
   and in the `bootcode/` README.
 - Where something is the usual community reading rather than something we
   checked, the page says so.
