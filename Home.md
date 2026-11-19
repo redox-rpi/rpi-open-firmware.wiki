@@ -34,6 +34,7 @@ Broadcom's files: [bootcode.bin](Broadcom-bootcode-bin) · [start.elf](Broadcom-
 
 | Page | What |
 |---|---|
+| [Glossary](Glossary) | The words on these pages, in short |
 | [Sources](Sources) | Every outside source, its last change and whether we watch it |
 | [rpi-open-firmware (2019)](rpi-open-firmware-2019) | The original open firmware on our Pi 3B+ (first experiment) |
 | [lk-overlay](lk-overlay) | librerpi/lk-overlay on our Pi 3B+, with our three patches (reference, no code taken) |

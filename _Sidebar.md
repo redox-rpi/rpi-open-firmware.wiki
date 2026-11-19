@@ -1,4 +1,4 @@
-**[Home](Home)**
+**[Home](Home)** · [Glossary](Glossary)
 
 **Open Firmware Next**
 - [Now and history](Open-Firmware-Next)
