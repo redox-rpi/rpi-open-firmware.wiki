@@ -20,6 +20,7 @@
 - [disable-bt overlay](Broadcom-overlay-disable-bt)
 - [mmc overlay](Broadcom-overlay-mmc)
 - [licence](Broadcom-licence)
+- [Pi 4 / 400 (BCM2711)](BCM2711-open-firmware)
 
 **Tools**
 - [Tools](Tools)

@@ -19,6 +19,7 @@ Work board: [project 3](https://github.com/orgs/redox-rpi/projects/3) · Next re
 |---|---|
 | [Models](Models) | The Pi models and what is on each board; our test boards |
 | [Broadcom](Broadcom) | Broadcom's firmware per model, every closed piece and whether it can be replaced |
+| [Pi 4 / Pi 400 (BCM2711)](BCM2711-open-firmware) | Open firmware on the BCM2711: boot chain, open work, recovery.bin, rough cost (research) |
 
 Broadcom's files: [bootcode.bin](Broadcom-bootcode-bin) · [start.elf](Broadcom-start-elf) · [start_cd.elf](Broadcom-start_cd-elf) · [start_x.elf](Broadcom-start_x-elf) · [start_db.elf](Broadcom-start_db-elf) · [fixup.dat](Broadcom-fixup-dat) · [armstub8](Broadcom-armstub8) · [devicetree (3B+)](Broadcom-devicetree-3B-plus) · [disable-bt overlay](Broadcom-overlay-disable-bt) · [mmc overlay](Broadcom-overlay-mmc) · [licence](Broadcom-licence)
 
