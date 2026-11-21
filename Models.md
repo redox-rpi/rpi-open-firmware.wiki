@@ -1,7 +1,10 @@
 # Pi models: hardware
 
-The Raspberry Pi models this project looks at, and what is on each board.
-Which firmware each one boots with: [broadcom/](Broadcom).
+The Raspberry Pi models this project looks at, short: only what the
+firmware needs. USB, network, display and everything else are on the
+board pages in the redox-rpi wiki.
+
+Which firmware each one boots with: [Broadcom](Broadcom).
 One page per model with everything we know about its hardware:
 [Pi 3B+](https://github.com/redox-rpi/redox-rpi/wiki/Pi-3B-plus), [Pi 400](https://github.com/redox-rpi/redox-rpi/wiki/Pi-400),
 [Pi 5 and CM5](https://github.com/redox-rpi/redox-rpi/wiki/Pi-5) (in the wiki).
@@ -17,12 +20,7 @@ One page per model with everything we know about its hardware:
 | Interrupts | BCM2835 interrupt controller | BCM2836 per-core block + BCM2835 controller | BCM2836 per-core block + BCM2835 controller | GIC-400 | GIC-400 |
 | Boot media | SD card, USB device mode | SD card, USB device mode | SD card, USB, network (in the Boot ROM) | SD card, USB, network (EEPROM bootloader) | SD card or eMMC (CM5), USB, NVMe, network (EEPROM bootloader) |
 | SD controllers | SDHOST and Arasan (EMMC) | SDHOST and Arasan | SDHOST and Arasan | EMMC2 | SDHCI in the BCM2712 |
-| USB | one OTG port (DWC2) | one OTG port (DWC2) | DWC2 behind a LAN7515 hub, 4 ports | VL805 over PCIe: 2 × USB 3, 1 × USB 2 | 2 × USB 3, 2 × USB 2, in RP1 |
-| Ethernet | none | none | LAN7800 in the LAN7515, gigabit over USB 2 (about 300 Mbit/s) | BCM54213 PHY with the SoC's GENET MAC, gigabit | gigabit, MAC in RP1, BCM54213 PHY |
-| Wi-Fi / Bluetooth | Zero W: CYW43438 | Cypress/Infineon CYW4343x family | CYW43455 (2.4 and 5 GHz) | CYW43456 (2.4 and 5 GHz) | CYW43455 (CM5: on the Wi-Fi variants) |
-| Display | mini-HDMI | mini-HDMI | HDMI | 2 × micro-HDMI | 2 × micro-HDMI (CM5 IO board: 2 × HDMI) |
 | Power chip | none (discrete regulators) | none (discrete regulators) | MaxLinear MxL7704 | not checked | Renesas DA9091 |
-| Keyboard | – | – | – | built in, through its own USB controller | – |
 | In redox-rpi | not supported: 32-bit ARM, Redox needs 64-bit | supported | supported; the test Pi | boots to a login over the network (row 325) | not run yet; the maintainer has a CM5 IO board |
 
 ## Our test hardware

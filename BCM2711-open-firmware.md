@@ -1,41 +1,29 @@
-# Open firmware on the BCM2711 (Pi 4 / Pi 400): what is known
+# Pi 4 / Pi 400 (BCM2711): open firmware
 
-State: 2026-11-20. Research only, no code. This is outside the current
+State: 2026-11-21. Research only, no code. This is outside the current
 milestones; it comes after [#66](https://github.com/redox-rpi/rpi-open-firmware/issues/66).
-Each point is marked **fact** (with a source) or **guess**.
+Each point is marked **fact** (with a source) or **guess**. The details
+of each file are on its own page; the board itself is in the
+[redox-rpi wiki](https://github.com/redox-rpi/redox-rpi/wiki/Pi-400).
 
-## 1. The boot chain
+## The boot chain
 
 | Step | Runs on | Where it comes from | Open? |
 |---|---|---|---|
 | Boot ROM | VPU core 0, at 0x60000000, 54 MHz crystal | inside the SoC | no, and it can't be changed |
-| `recovery.bin` (only if on the SD card) | VPU | first FAT partition of the SD card | Broadcom's is closed; our own is possible, see 3 |
-| Second stage bootloader (`bootcode` in `pieeprom.bin`) | VPU | SPI EEPROM on the board | closed |
-| `start4.elf` + `fixup4.dat` | VPU | boot partition | closed; can be replaced, see 2 |
-| `armstub8-gic.bin` | ARM | built into `start4.elf`, or from the card | **open** (BSD) |
+| [`recovery.bin`](Broadcom-recovery-bin) (only if on the SD card) | VPU | first FAT partition of the SD card | Broadcom's is closed; our own is possible |
+| [`pieeprom.bin`](Broadcom-pieeprom-bin): second stage bootloader, clocks and LPDDR4 | VPU | SPI EEPROM on the board | closed |
+| [`start4.elf`](Broadcom-start4-elf) + [`fixup4.dat`](Broadcom-fixup4-dat) | VPU | boot partition | closed; can be replaced |
+| [`armstub8-gic`](Broadcom-armstub8-gic) | ARM | built into `start4.elf`, or from the card | **open** (BSD) |
 | U-Boot / kernel | ARM | boot partition | open |
 
-Facts:
+Compared with the Pi 3: the step our `bootcode.bin` does on the Pi 3
+(PLLs, SDRAM, loading) is in the EEPROM here, and its SDRAM part is
+LPDDR4. `bootcode.bin` on the card is not used. Shared with the Pi 3:
+[`LICENCE.broadcom`](Broadcom-licence) and the
+[`disable-bt` overlay](Broadcom-overlay-disable-bt).
 
-- The ROM reads the boot OTP bits, then tries `recovery.bin` on the SD card,
-  then the SPI EEPROM, then USB device mode (`usbboot`). Source:
-  [Tesarik 2019](https://hackaday.io/page/6372-raspberry-pi-4-boot-sequence),
-  [Raspberry Pi docs, EEPROM boot flow](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html).
-- If a valid `recovery.bin` is on the card, "the ROM executes this instead
-  of the contents of the EEPROM". It can't come from USB or TFTP. Source:
-  Raspberry Pi docs.
-- The **second stage bootloader in the EEPROM sets up clocks and SDRAM**
-  (LPDDR4), then loads `start4.elf` from SD, USB, network or NVMe. Source:
-  Raspberry Pi docs ("Initialise clocks and SDRAM").
-- `bootcode.bin` on the card is not used on the Pi 4/400. Source: Raspberry Pi docs.
-- The VL805 USB controller gets its firmware from the bootloader EEPROM
-  (Pi 4B rev 1.4 and later, Pi 400, CM4); older 4B boards have their own
-  `vl805` EEPROM. Source: Raspberry Pi docs (`vl805.bin`, `VL805=`).
-
-So, compared with the Pi 3: the step our `bootcode.bin` does on the Pi 3
-(PLLs, SDRAM, loading) is in the EEPROM here, and its SDRAM part is LPDDR4.
-
-## 2. Open work for the BCM2711
+## Open work for the BCM2711
 
 The only open VPU code for the BCM2711 we found is in
 [librerpi/lk-overlay](https://github.com/librerpi/lk-overlay) (same people
@@ -68,45 +56,7 @@ Other sources that help (facts, but ARM side or documentation only):
   (BSD): GIC-400 and spin table, already open.
 - Nobody we found has published an LPDDR4 init for the BCM2711.
 
-## 3. recovery.bin as a way in
-
-Facts:
-
-- **With secure boot** (OTP programmed by the owner), the ROM checks the
-  second stage and `recovery.bin` with Raspberry Pi's RSA key in the ROM;
-  a development key can be revoked by an OTP bit. On the BCM2711 a
-  customer key can't sign the bootloader, only `boot.img`. Source:
-  [Security architecture](https://www.raspberrypi.com/documentation/security/security-architecture.html),
-  [Pi 4 boot security whitepaper](https://pip.raspberrypi.com/categories/685-whitepapers-app-notes/documents/RP-004651-WP/Raspberry-Pi-4-Boot-Security.pdf).
-- **Without secure boot** (all our boards), the image needs a 20-byte
-  **HMAC-SHA1** at the end. Its key is a salt in the boot ROM XOR OTP
-  words 19–22, and it is the same on every board (one `recovery.bin` works
-  on all). Sources: [Tesarik 2019](https://hackaday.io/page/6372-raspberry-pi-4-boot-sequence),
-  [librerpi signing-tool](https://github.com/librerpi/rpi-tools/tree/master/signing-tool),
-  [clever's checker](https://gist.github.com/cleverca22/c2daffd51bb8c7eaed994ca75c72aa9e).
-- Newer bootcode files also carry an RSA-2048 signature and a key index
-  (284-byte footer). Whether the ROM checks the RSA part depends on an OTP
-  bit; on a B1 board it was off. Source: signing-tool `docs.txt`.
-- `start4.elf` is not checked without secure boot, so own VPU code runs as
-  `start4.elf` (lk-overlay `rpi4-start4`), and from there the OTP words
-  can be read (`signing-dump`). With them, own code can be signed as
-  `recovery.bin`. Source: lk-overlay README and code.
-
-What can run there:
-
-- **Fact:** any VPU program, as long as the HMAC is right. It runs instead
-  of the EEPROM. Nothing is written to the EEPROM unless the program does
-  it, so **taking the file off the card is the way back**.
-- **Guess:** it runs from on-chip memory (SRAM/L2), so it is small, and
-  it has to set up SDRAM itself before it can load anything big. That is
-  the LPDDR4 problem again.
-- **Open:** whether our Pi 400 (BCM2711**C0**) checks the RSA part even
-  without secure boot. On an official 2022 beta bootcode, clever's checker
-  found the HMAC right but its own RSA check failed, so either that check
-  is incomplete or the ROM doesn't enforce RSA there. To check on
-  our Pi 400 with an `rpi4-start4` build and `signing-dump`.
-
-## 4. Rough cost of our own Pi 4/400 firmware
+## Rough cost of our own Pi 4/400 firmware
 
 All guesses, in steps, each one usable on its own:
 
@@ -130,4 +80,4 @@ Other hurdles:
 
 A sensible first step (guess): step A on the Pi 400, starting from
 lk-overlay's `rpi4-start4`, to see our banner on the serial console
-(`ttyUSB1`) and answer the RSA question in section 3.
+(`ttyUSB1`) and answer the RSA question on the [`recovery.bin`](Broadcom-recovery-bin) page.

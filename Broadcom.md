@@ -1,15 +1,18 @@
 # Broadcom's firmware
 
-One page for every file of Broadcom's Raspberry Pi firmware that a redox-rpi
-card carries, plus the variants it doesn't carry. Each page says what is
-inside the file, as far as we can see without running it.
+One page per file of Broadcom's Raspberry Pi firmware, sorted by
+platform. A file that every platform uses has one page only. Each page
+says what is inside the file, as far as we can see without running it.
+The boards themselves are short on [Models](Models) and in full in the
+[redox-rpi wiki](https://github.com/redox-rpi/redox-rpi/wiki).
 
 All numbers are from release `1.20260915` of
 [raspberrypi/firmware](https://github.com/raspberrypi/firmware), the one
 redox-rpi uses (`scripts/rpi-firmware.sh` in redox-rpi). They were read
-with `readelf`, `strings`, `xxd` and `dtc` on 2026-11-14. Which models use
-which pieces is further down. The chip they run on:
-[Pi 3B+ in the wiki](https://github.com/redox-rpi/redox-rpi/wiki/Pi-3B-plus).
+with `readelf`, `strings`, `xxd` and `dtc` on 2026-11-14 (Pi 4 files on
+2026-11-21).
+
+## VideoCore IV: Pi Zero 2 W, Pi 3B+ (BCM2837, RP3A0)
 
 | File | Size | Runs on | Page |
 |---|---|---|---|
@@ -21,11 +24,33 @@ which pieces is further down. The chip they run on:
 | `fixup.dat`, `fixup_cd.dat` (and `fixup_x`, `fixup_db`) | 7,381 B, 3,280 B | read by `bootcode.bin` | [fixup.dat](Broadcom-fixup-dat) |
 | `armstub8` | built into `start*.elf` | ARM, EL3 | [armstub8](Broadcom-armstub8) |
 | `bcm2710-rpi-3-b-plus.dtb` (and the 3B and Zero 2 W ones) | 35,252 B | read by `start*.elf`, used by the kernel | [bcm2710-rpi-3-b-plus.dtb](Broadcom-devicetree-3B-plus) |
-| `overlays/disable-bt.dtbo` | 1,073 B | applied by `start*.elf` | [disable-bt.dtbo](Broadcom-overlay-disable-bt) |
 | `overlays/mmc.dtbo` | 1,221 B | applied by `start*.elf` | [mmc.dtbo](Broadcom-overlay-mmc) |
+
+## VideoCore VI: Pi 4, Pi 400 (BCM2711)
+
+Overview, open work and rough cost: [Pi 4 / Pi 400](BCM2711-open-firmware).
+
+| File | Size | Runs on | Page |
+|---|---|---|---|
+| `pieeprom.bin` | in the board's SPI EEPROM | VPU | [pieeprom.bin](Broadcom-pieeprom-bin) |
+| `recovery.bin` | not on our cards | VPU, instead of the EEPROM | [recovery.bin](Broadcom-recovery-bin) |
+| `start4.elf` | 2,298,912 B | VPU, from SDRAM, stays running | [start4.elf](Broadcom-start4-elf) |
+| `fixup4.dat` | 5,510 B | read by the EEPROM bootloader | [fixup4.dat](Broadcom-fixup4-dat) |
+| `armstub8-gic` | built into `start4.elf` | ARM, EL3 | [armstub8-gic](Broadcom-armstub8-gic) |
+
+## VideoCore VII: Pi 5, CM5 (BCM2712)
+
+No pages yet: the whole firmware is in the board's EEPROM, nothing of it
+on the card. See the tables below.
+
+## Shared by VideoCore IV and VI
+
+| File | Size | Runs on | Page |
+|---|---|---|---|
+| `overlays/disable-bt.dtbo` | 1,073 B | applied by `start*.elf` | [disable-bt.dtbo](Broadcom-overlay-disable-bt) |
 | `LICENCE.broadcom` | 1,594 B | – | [LICENCE.broadcom](Broadcom-licence) |
 
-The order they act in at power-on: Boot ROM → `bootcode.bin` →
+On the VideoCore IV, the order they act in at power-on: Boot ROM → `bootcode.bin` →
 `start*.elf` with `fixup*.dat` → devicetree and overlays → `armstub8` →
 U-Boot (or the kernel). `start*.elf` keeps running on the VPU afterwards
 and answers the ARM over the mailbox.
@@ -46,7 +71,7 @@ and answers the ARM over the mailbox.
 
 ## Firmware per model
 
-The boards themselves (chip, cores, memory, USB, network):
+The boards themselves (chip, cores, memory, boot media):
 [Models](Models).
 
 | | Pi Zero / Zero W | Pi Zero 2 W | Pi 3B+ | Pi 400 | Pi 5 / CM5 |
@@ -79,7 +104,7 @@ business).
 | `armstub*` | Zero 2 W, 3B+, Pi 4/400 | ARM | **already open** (BSD source), only built in |
 | Wi-Fi firmware (`brcmfmac*.bin`, the chip's NVRAM text, CLM blob) | Zero W, Zero 2 W, 3B+, Pi 4/400 | inside the Wi-Fi chip | **no** in practice: the chip's own processor, no documentation; the open-source driver on the host side is enough |
 | Bluetooth firmware patch (`*.hcd`) | same | inside the radio chip | **no** in practice |
-| EEPROM bootloader (`pieeprom.bin`, `recovery.bin`); on the Pi 5 it holds the main firmware too | Pi 4, 400, 5, CM5 | VPU / boot processor | **maybe**: lk-overlay has some Pi 4 work; replacing it needs a safe way back |
+| EEPROM bootloader ([`pieeprom.bin`](Broadcom-pieeprom-bin), [`recovery.bin`](Broadcom-recovery-bin)); on the Pi 5 it holds the main firmware too | Pi 4, 400, 5, CM5 | VPU / boot processor | **maybe**: lk-overlay has some Pi 4 work; replacing it needs a safe way back |
 | RP1 I/O chip firmware (USB, Ethernet MAC, GPIO) | Pi 5, CM5 | inside RP1 (Raspberry Pi's own chip) | **unknown**: RP1 is documented in part (Raspberry Pi's RP1 peripherals document), its firmware is not |
 | VL805 USB controller firmware | Pi 4 (Pi 400: probably the same, not checked) | inside the VL805 (VIA) | **no**: not Broadcom, no documentation |
 

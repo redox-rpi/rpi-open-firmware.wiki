@@ -6,9 +6,10 @@
 - [Project 3](https://github.com/orgs/redox-rpi/projects/3)
 - [v0.1.0 status](https://github.com/redox-rpi/rpi-open-firmware/issues/63)
 
-**Background**
-- [Models](Models)
-- [Broadcom](Broadcom)
+**Broadcom's firmware**
+- [All files](Broadcom)
+
+*VideoCore IV (Zero 2 W, 3B+)*
 - [bootcode.bin](Broadcom-bootcode-bin)
 - [start.elf](Broadcom-start-elf)
 - [start_cd.elf](Broadcom-start_cd-elf)
@@ -17,10 +18,22 @@
 - [fixup.dat](Broadcom-fixup-dat)
 - [armstub8](Broadcom-armstub8)
 - [devicetree (3B+)](Broadcom-devicetree-3B-plus)
-- [disable-bt overlay](Broadcom-overlay-disable-bt)
 - [mmc overlay](Broadcom-overlay-mmc)
+
+*VideoCore VI (Pi 4, 400)*
+- [Overview](BCM2711-open-firmware)
+- [pieeprom.bin](Broadcom-pieeprom-bin)
+- [recovery.bin](Broadcom-recovery-bin)
+- [start4.elf](Broadcom-start4-elf)
+- [fixup4.dat](Broadcom-fixup4-dat)
+- [armstub8-gic](Broadcom-armstub8-gic)
+
+*Shared*
+- [disable-bt overlay](Broadcom-overlay-disable-bt)
 - [licence](Broadcom-licence)
-- [Pi 4 / 400 (BCM2711)](BCM2711-open-firmware)
+
+**Hardware**
+- [Models](Models)
 
 **Tools**
 - [Tools](Tools)

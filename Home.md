@@ -13,15 +13,22 @@ How to build, flash and test is in the repository (`bootcode/README.md`, `armstu
 
 Work board: [project 3](https://github.com/orgs/redox-rpi/projects/3) · Next release: [v0.1.0](https://github.com/redox-rpi/rpi-open-firmware/milestone/1), status in [#63](https://github.com/redox-rpi/rpi-open-firmware/issues/63) · Test results: [pi-tests](https://github.com/redox-rpi/pi-tests/blob/main/queue.md#done)
 
-## Background: hardware and Broadcom
+## Broadcom's firmware: one page per file, by platform
+
+Overview of all files, what each model boots with and every closed piece: [Broadcom](Broadcom).
+
+| Platform | Files |
+|---|---|
+| **VideoCore IV**: Pi Zero 2 W, Pi 3B+ | [bootcode.bin](Broadcom-bootcode-bin) · [start.elf](Broadcom-start-elf) · [start_cd.elf](Broadcom-start_cd-elf) · [start_x.elf](Broadcom-start_x-elf) · [start_db.elf](Broadcom-start_db-elf) · [fixup.dat](Broadcom-fixup-dat) · [armstub8](Broadcom-armstub8) · [devicetree (3B+)](Broadcom-devicetree-3B-plus) · [mmc overlay](Broadcom-overlay-mmc) |
+| **VideoCore VI**: Pi 4, Pi 400 ([overview and open work](BCM2711-open-firmware)) | [pieeprom.bin](Broadcom-pieeprom-bin) · [recovery.bin](Broadcom-recovery-bin) · [start4.elf](Broadcom-start4-elf) · [fixup4.dat](Broadcom-fixup4-dat) · [armstub8-gic](Broadcom-armstub8-gic) |
+| **VideoCore VII**: Pi 5, CM5 | no pages yet (all in the EEPROM) |
+| Shared by IV and VI | [disable-bt overlay](Broadcom-overlay-disable-bt) · [licence](Broadcom-licence) |
+
+## Hardware
 
 | Page | What |
 |---|---|
-| [Models](Models) | The Pi models and what is on each board; our test boards |
-| [Broadcom](Broadcom) | Broadcom's firmware per model, every closed piece and whether it can be replaced |
-| [Pi 4 / Pi 400 (BCM2711)](BCM2711-open-firmware) | Open firmware on the BCM2711: boot chain, open work, recovery.bin, rough cost (research) |
-
-Broadcom's files: [bootcode.bin](Broadcom-bootcode-bin) · [start.elf](Broadcom-start-elf) · [start_cd.elf](Broadcom-start_cd-elf) · [start_x.elf](Broadcom-start_x-elf) · [start_db.elf](Broadcom-start_db-elf) · [fixup.dat](Broadcom-fixup-dat) · [armstub8](Broadcom-armstub8) · [devicetree (3B+)](Broadcom-devicetree-3B-plus) · [disable-bt overlay](Broadcom-overlay-disable-bt) · [mmc overlay](Broadcom-overlay-mmc) · [licence](Broadcom-licence)
+| [Models](Models) | The Pi models, short: what the firmware needs; our test boards. In full: [redox-rpi wiki](https://github.com/redox-rpi/redox-rpi/wiki) |
 
 ## Tools
 
