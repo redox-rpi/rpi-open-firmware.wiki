@@ -1,6 +1,6 @@
 # `overlays/disable-bt.dtbo`
 
-A devicetree overlay (1,073 bytes, open source from the Raspberry Pi Linux
+A [devicetree overlay](Devicetree#overlays) (1,073 bytes, open source from the Raspberry Pi Linux
 tree). `dtoverlay=disable-bt` in `config.txt` makes `start*.elf` apply it
 to the board's devicetree before the kernel starts.
 

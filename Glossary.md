@@ -14,7 +14,7 @@ the details.
 | **Boot selector** | The test Pi's card: our monitor with Broadcom's `bootcode.bin` built in, so a test can load our firmware over serial without a card swap. [Tools](Tools) |
 | **`bootcode.bin`** | The first file on the card, run by the Boot ROM on the VPU. Broadcom's sets up SDRAM and loads `start.elf`. Ours does all the work itself and starts Redox. [Broadcom's](Broadcom-bootcode-bin) |
 | **`config.txt`** | The card's settings file (kernel, initramfs, overlays, …). Our firmware reads the same keys as `start.elf` (#48). |
-| **Devicetree (dtb)** | A binary description of the board's hardware, handed to the kernel. Overlays (`.dtbo`) change parts of it. [devicetree](Broadcom-devicetree-3B-plus) |
+| **Devicetree (dtb)** | A binary description of the board's hardware, handed to the kernel. Overlays (`.dtbo`) change parts of it. [Devicetree and overlays](Devicetree), the 3B+'s file: [devicetree (3B+)](Broadcom-devicetree-3B-plus) |
 | **Direct boot** | The firmware loads `kernel8.img` and the initramfs itself and starts Redox, with no U-Boot and no Redox bootloader (#31). |
 | **`fixup.dat`** | A data file that belongs to `start.elf` and fixes its memory layout. Our firmware does not need it. [fixup.dat](Broadcom-fixup-dat) |
 | **HDMI, pixel valve** | The HDMI block sends the picture to the monitor. The pixel valve sets the timing (1080p60) between the HVS and HDMI. |

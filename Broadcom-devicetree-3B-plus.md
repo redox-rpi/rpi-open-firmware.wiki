@@ -1,6 +1,6 @@
 # `bcm2710-rpi-3-b-plus.dtb` (and the 3B and Zero 2 W ones)
 
-The devicetree: a binary description of the board's hardware, from the
+The [devicetree](Devicetree): a binary description of the board's hardware, from the
 open Raspberry Pi Linux tree (GPL/BSD), not closed code. `start*.elf`
 picks the file for the board, applies the overlays from `config.txt`,
 fills in a few values and hands it to the kernel (or to U-Boot, which

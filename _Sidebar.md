@@ -29,6 +29,7 @@
 - [armstub8-gic](Broadcom-armstub8-gic)
 
 *Shared*
+- [Devicetree and overlays](Devicetree)
 - [disable-bt overlay](Broadcom-overlay-disable-bt)
 - [licence](Broadcom-licence)
 

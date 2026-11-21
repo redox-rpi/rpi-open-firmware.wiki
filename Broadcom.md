@@ -45,6 +45,8 @@ on the card. See the tables below.
 
 ## Shared by VideoCore IV and VI
 
+How devicetrees and overlays work: [Devicetree and overlays](Devicetree).
+
 | File | Size | Runs on | Page |
 |---|---|---|---|
 | `overlays/disable-bt.dtbo` | 1,073 B | applied by `start*.elf` | [disable-bt.dtbo](Broadcom-overlay-disable-bt) |

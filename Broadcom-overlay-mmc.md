@@ -1,6 +1,6 @@
 # `overlays/mmc.dtbo`
 
-A devicetree overlay (1,221 bytes, open source from the Raspberry Pi Linux
+A [devicetree overlay](Devicetree#overlays) (1,221 bytes, open source from the Raspberry Pi Linux
 tree). `dtoverlay=mmc` in `config.txt` moves the SD card from the SDHOST
 controller to the Arasan SDHCI controller.
 
