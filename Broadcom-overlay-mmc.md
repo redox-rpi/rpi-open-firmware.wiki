@@ -31,8 +31,8 @@ functions. `bootcode.bin` and `start*.elf` use SDHOST.
 Parameter: `overclock_50` sets `brcm,overclock-50` (clock in MHz for
 high-speed cards).
 
-## Why redox-rpi uses it
+## When it is needed
 
-Redox's SD driver supports the Arasan controller (SDHCI), not SDHOST
-(redox-rpi `config/config.txt`, `docs/architecture.md`). With this overlay
-the card is on the Arasan controller, and Wi-Fi is off.
+For a system whose SD driver supports only the Arasan controller (SDHCI),
+not SDHOST. With this overlay the card is on the Arasan controller, and
+Wi-Fi is off.

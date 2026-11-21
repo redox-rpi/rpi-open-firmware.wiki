@@ -4,8 +4,8 @@ The cut-down main firmware. It does everything [`start.elf`](Broadcom-start-elf)
 does to boot the ARM and answer the mailbox, plus the display, but has no
 video codecs, no camera, no 3D and no OpenMAX/MMAL. The firmware picks it
 on its own when `gpu_mem=16`, or with `start_cd=1`. **This is the one
-redox-rpi runs** on the 3B+ and Zero 2 W: Redox uses none of the media
-parts, and the ARM gets 60 MB more memory.
+redox-rpi's cards run** on the 3B+ and Zero 2 W; the ARM gets 60 MB more
+memory.
 
 [All Broadcom files](Broadcom)
 
@@ -64,13 +64,12 @@ kernel, devicetree, ARM start), `vmcs` (gencmd), `dispmanx`, `hdmi`,
 **`config.txt`:** about 560 key-like strings (1,500 in `start.elf`); all
 boot, clock, voltage, HDMI and devicetree keys are there.
 
-## What redox-rpi needs from it
+## Mailbox requests
 
-U-Boot reads board, memory and MAC address; `rpi-boot-stub` turns on USB
-power; `rpi-firmwared` reads temperature and sets the ARM clock;
-`rpi-fbd` asks for a framebuffer; `rpi-update` uses tryboot. All of this
-is in `start_cd.elf`. Which of these requests our own firmware answers:
-[Open Firmware Next](Open-Firmware-Next).
+All property requests of `start.elf` that boot and run a system without
+media (board, memory, MAC address, USB power, temperature, ARM clock,
+framebuffer, tryboot) are in `start_cd.elf`. Which of them our own
+firmware answers: [Open Firmware Next](Open-Firmware-Next).
 
 ## Seen on the Pi
 

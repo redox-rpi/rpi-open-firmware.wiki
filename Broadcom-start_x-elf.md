@@ -20,7 +20,4 @@ would need the full release.
 - more codec and image components reached over MMAL/OpenMAX;
 - more memory for the VPU: it needs `gpu_mem` of at least 128 MB.
 
-## redox-rpi and this file
-
-Redox has no camera driver and uses no VPU codecs. The camera and codec
-blocks are not documented by Broadcom.
+The camera and codec blocks are not documented by Broadcom.

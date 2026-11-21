@@ -21,7 +21,6 @@ One page per model with everything we know about its hardware:
 | Boot media | SD card, USB device mode | SD card, USB device mode | SD card, USB, network (in the Boot ROM) | SD card, USB, network (EEPROM bootloader) | SD card or eMMC (CM5), USB, NVMe, network (EEPROM bootloader) |
 | SD controllers | SDHOST and Arasan (EMMC) | SDHOST and Arasan | SDHOST and Arasan | EMMC2 | SDHCI in the BCM2712 |
 | Power chip | none (discrete regulators) | none (discrete regulators) | MaxLinear MxL7704 | not checked | Renesas DA9091 |
-| In redox-rpi | not supported: 32-bit ARM, Redox needs 64-bit | supported | supported; the test Pi | boots to a login over the network (row 325) | not run yet; the maintainer has a CM5 IO board |
 
 ## Our test hardware
 
@@ -37,6 +36,5 @@ One page per model with everything we know about its hardware:
 Notes:
 
 - The Zero and Zero W have a 32-bit ARMv6 core. Our firmware work could
-  still run on them (same VPU as the 3B+), but redox-rpi cannot.
-- "Supported" means redox-rpi images boot on it today, all with
-  Broadcom's firmware.
+  still run on them (same VPU as the 3B+).
+- Which models Redox supports: [redox-rpi wiki](https://github.com/redox-rpi/redox-rpi/wiki).

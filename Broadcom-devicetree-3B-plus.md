@@ -3,8 +3,8 @@
 The devicetree: a binary description of the board's hardware, from the
 open Raspberry Pi Linux tree (GPL/BSD), not closed code. `start*.elf`
 picks the file for the board, applies the overlays from `config.txt`,
-fills in a few values and hands it to the kernel (for redox-rpi: to
-U-Boot, which passes it on to Redox).
+fills in a few values and hands it to the kernel (or to U-Boot, which
+passes it on).
 
 [All Broadcom files](Broadcom)
 
@@ -46,9 +46,3 @@ clocks and pins:
 `cmdline.txt`, the initramfs range), the Ethernet MAC address, the board
 serial number and revision, and `dtparam` values. A key in `config.txt`
 `device_tree=` picks another file.
-
-## Redox and the devicetree
-
-The Redox kernel and drivers take their register addresses from it and
-translate the bus addresses (`0x7e…`) through the `ranges` of `/soc`.
-Which nodes they use: redox-rpi `docs/architecture.md`.
