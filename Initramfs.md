@@ -55,4 +55,27 @@ firmware loads, much larger than the kernel (about 2 MB).
 | After the start | Redox runs from memory | `init` mounts the RedoxFS partition on the card as `/` |
 | Changes | gone after a restart | kept on the card |
 
+## After the start: does it stay in memory?
+
+The firmware's part ends with the handover; what happens to the memory
+afterwards is the OS's business. The firmware keeps only its armstub
+(`0x0`–`0xfff`) out of the kernel's way (`/memreserve/`); the initramfs
+range is ordinary memory that the OS may free.
+
+| | Redox | Linux |
+|---|---|---|
+| Who serves the files | a process, the initfs daemon, as `/scheme/initfs` (`bootstrap/src/exec.rs`) | the kernel unpacks the archive into a RAM file system (rootfs) |
+| After `/` is mounted | the daemon keeps running until power-off; the memory is never freed | `switch_root` deletes the RAM file system and starts `/sbin/init` from the real root; the kernel frees the initrd range ("Freeing initrd memory") |
+| Memory it costs while the OS runs | the whole initramfs (12.5 MB with root on the card; on a live card the whole system, 51 MB, which is needed anyway) | none |
+
+So on Redox a small initfs means not only a shorter boot but also more
+free memory: 1 GB on the 3B+, 512 MB on the Zero 2 W.
+
+**A `switch_root` for Redox** would need more than freeing the memory:
+the processes started from the initfs (`init`, the SD card driver,
+`redoxfs`) run with their code mapped from it. They would have to be
+started again from the root partition first; then the daemon could exit
+and the kernel would have to take the range back as free memory. That is
+a change in Redox's bootstrap and kernel, not in the firmware.
+
 How Redox uses it after the handover: [redox-rpi architecture, initfs](https://github.com/redox-rpi/redox-rpi/blob/main/docs/architecture.md#5-initfs-init-and-drivers).
