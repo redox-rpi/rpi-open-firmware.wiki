@@ -19,15 +19,15 @@ flowchart LR
   SE -.stays.-> MB[mailbox service]
 ```
 
-**Our firmware**
+**Open Firmware Next**
 
 ```mermaid
 flowchart LR
-  ROM[Boot ROM] --> BC[bootcode.bin<br/>ours] --> AS[armstub8<br/>ours] --> K[kernel<br/>or a bootloader]
+  ROM[Boot ROM] --> BC[bootcode.bin<br/>open] --> AS[armstub8<br/>open] --> K[kernel<br/>or a bootloader]
   BC -.stays.-> MB[mailbox service]
 ```
 
-Ours has one VPU stage instead of two: `bootcode.bin` does the work of
+Open Firmware Next has one VPU stage instead of two: `bootcode.bin` does the work of
 both `bootcode.bin` and `start.elf`. Both chains start the kernel the same
 way (arm64 boot protocol, devicetree in x0), so a kernel or a bootloader
 such as U-Boot runs on either. Step by step and the exact interface:
@@ -35,13 +35,13 @@ such as U-Boot runs on either. Step by step and the exact interface:
 
 ## Piece by piece
 
-| Piece | Runs on | Broadcom's | Ours |
+| Piece | Runs on | Broadcom | Open Firmware Next |
 |---|---|---|---|
 | Boot ROM | VPU | in the chip, closed; finds `bootcode.bin` on SD, USB or the network, loads at most 128 KiB into the L2 cache and jumps to `0x80000200` | the same: it cannot be replaced (and cannot be broken) |
 | `bootcode.bin` | VPU, L2 cache | [closed](Broadcom-bootcode-bin), 52 KB: PLLs, SDRAM, then loads `start*.elf`; SD, USB and network boot | [open](Next-bootcode-bin), about 48 KB: PLLs, SDRAM, SD card, `config.txt`, loads everything and starts the ARM; SD card only |
 | `start*.elf` + `fixup*.dat` | VPU, SDRAM | [closed](Broadcom-start-elf), ThreadX RTOS: `config.txt`, clocks, memory split, HDMI, devicetree, kernel load, ARM start | not used: done by our `bootcode.bin` |
-| armstub8 | ARM, EL3 | [built into `start.elf`](Broadcom-armstub8), BSD source | [ours](Next-armstub8), from the same BSD source, plus PSCI for halt and reset |
-| Devicetree + overlays | read by the firmware | open (Raspberry Pi Linux tree); the firmware adds memory, MAC, serial and more | the same files; ours applies the overlays and sets memory, `bootargs`, initramfs and `/psci` ([Devicetree](Next-devicetree)) |
+| armstub8 | ARM, EL3 | [built into `start.elf`](Broadcom-armstub8), BSD source | [own build](Next-armstub8) of the same BSD source, plus PSCI for halt and reset |
+| Devicetree + overlays | read by the firmware | open (Raspberry Pi Linux tree); the firmware adds memory, MAC, serial and more | the same files; the firmware applies the overlays and sets memory, `bootargs`, initramfs and `/psci` ([Devicetree](Next-devicetree)) |
 | Mailbox service | VPU, while the OS runs | inside `start.elf` | inside our `bootcode.bin` ([Mailbox](Next-mailbox)) |
 | Boot picture | VPU | rainbow square | progress panel with steps ([Boot screen](Next-boot-screen)) |
 | `LICENCE.broadcom` | – | must ship with every card that carries Broadcom files | not needed on a card with only our firmware |
@@ -51,7 +51,7 @@ such as U-Boot runs on either. Step by step and the exact interface:
 After boot, an OS talks to the running VPU firmware over the mailbox
 property interface: board revision, memory size, MAC address, clocks,
 power domains, temperature, the framebuffer. Broadcom's `start.elf`
-answers many more tags than an OS on these boards needs; ours answers the
+answers many more tags than an OS on these boards needs; Open Firmware Next answers the
 set listed on [Mailbox](Next-mailbox) and says so for any other tag (bit 31
 clear), so an OS can tell.
 
@@ -66,15 +66,31 @@ clear), so an OS can tell.
 So "no Broadcom code after the Boot ROM" is reachable for booting,
 console and display; "100 % open" is not, because of the ROM.
 
-## What ours does not do yet
+## Features compared
 
-| Broadcom's chain can | Ours |
-|---|---|
-| USB and network boot | SD card only |
-| HDMI modes from EDID, audio over HDMI | 1080p60 fixed, no audio |
-| 3D (V3D power and clock, GPU memory split) | not set up |
-| Overclocking with core voltage | no voltage control, ARM clock capped at the chip's rating |
-| tryboot, `[tryboot]` filter | not supported |
+| Feature | Broadcom | Open Firmware Next |
+|---|---|---|
+| Boot from the SD card | yes | [yes](Next-bootcode-bin), SDHOST 4-bit, 50 MHz ([faster: #89](https://github.com/redox-rpi/rpi-open-firmware/issues/89)) |
+| Boot from USB | yes | [#87](https://github.com/redox-rpi/rpi-open-firmware/issues/87) |
+| Boot from the network | yes (3B+ from the ROM) | [#87](https://github.com/redox-rpi/rpi-open-firmware/issues/87) |
+| `config.txt` keys and filters | all | [the boot keys](Next-config-txt) |
+| tryboot (`[tryboot]` filter) | yes | – |
+| Devicetree overlays | with parameters | [without parameters](Next-devicetree) |
+| Boot picture | rainbow square | [progress panel with steps](Next-boot-screen), steps from the OS through tag `0x000f0002` |
+| HDMI mode | from EDID | [1080p60 fixed](Next-boot-screen) ([EDID: #76](https://github.com/redox-rpi/rpi-open-firmware/issues/76)) |
+| Audio over HDMI | yes | [#23](https://github.com/redox-rpi/rpi-open-firmware/issues/23) |
+| Framebuffer for the OS | yes | [yes](Next-mailbox) |
+| Mailbox property tags | many | [the set an OS on these boards asks](Next-mailbox) |
+| ARM clock changes | yes, with core voltage | [600–1200 MHz, no voltage control](Next-power) ([#72](https://github.com/redox-rpi/rpi-open-firmware/issues/72)) |
+| Temperature reading | yes | – |
+| Halt and wake on GPIO 3 | yes | [yes, PSCI `SYSTEM_OFF`](Next-power) |
+| Reset | watchdog | [PSCI `SYSTEM_RESET`, watchdog](Next-armstub8) |
+| 3D (V3D power, clock, GPU memory) | yes | – |
+| Video codecs | yes (inside `start*.elf`) | – |
+| Profiling counters for GPU and display | – | [tag `0x000f0001`](Next-mailbox) ([#66](https://github.com/redox-rpi/rpi-open-firmware/issues/66)) |
+| Open source | no (licence: unmodified files only) | [yes, GPLv2+](Next-bootcode-bin) |
+
+"–" means there is no page or issue for it.
 
 ## Other open VPU firmware
 
