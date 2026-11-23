@@ -87,7 +87,7 @@ steps. Details, with the memory map and the files on the card:
 | Boot from USB | yes | [#87](https://github.com/redox-rpi/rpi-open-firmware/issues/87) |
 | Boot from the network | yes (3B+ from the ROM) | [#87](https://github.com/redox-rpi/rpi-open-firmware/issues/87) |
 | `config.txt` keys and filters | all | [the boot keys](Next-config-txt) |
-| tryboot (`[tryboot]` filter) | yes | – |
+| tryboot (`[tryboot]` filter) | yes | [#91](https://github.com/redox-rpi/rpi-open-firmware/issues/91) |
 | Devicetree overlays | with parameters | [without parameters](Next-devicetree) |
 | Boot picture | rainbow square | [progress panel with steps](Next-boot-screen), steps from the OS through tag `0x000f0002` |
 | HDMI mode | from EDID | [1080p60 fixed](Next-boot-screen) ([EDID: #76](https://github.com/redox-rpi/rpi-open-firmware/issues/76)) |
