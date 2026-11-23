@@ -35,6 +35,10 @@ flowchart LR
 4. The kernel takes the range from there. The firmware does not look
    inside the file; its format is the OS's business.
 
+No second bootloader is needed for this. With UEFI, the Redox bootloader
+loads the initfs and hands it to the kernel; with Open Firmware Next the
+firmware does that handover itself and starts the kernel directly.
+
 The serial console shows one line with its size and load time, e.g.
 `boot64: initramfs … bytes at ARM 02100000 in … ms`, and the boot screen
 shows the MB loaded at 65 % ([Boot screen](Next-boot-screen)).
@@ -55,3 +59,17 @@ range is ordinary memory that the OS may free.
 Linux frees it after `switch_root` ("Freeing initrd memory"). Redox keeps
 it until power-off; details and the ideas around it are in the
 [redox-rpi architecture](https://github.com/redox-rpi/redox-rpi/blob/main/docs/architecture.md#5-initfs-init-and-drivers).
+
+## Ideas for less of it
+
+Each MB not loaded saves about 45 ms. Ideas in the
+[Boot time](https://github.com/redox-rpi/rpi-open-firmware/issues/97) epic:
+
+| Idea | What changes |
+|---|---|
+| [Minimal initfs](https://github.com/redox-rpi/redox-rpi/issues/642) | only what is needed to mount `/` (a few MB instead of 12.5) |
+| [initfs in `kernel8.img`](https://github.com/redox-rpi/rpi-open-firmware/issues/112) | one file instead of two; the same bytes are loaded |
+| [Kernel and initfs from the RedoxFS partition](https://github.com/redox-rpi/rpi-open-firmware/issues/114) | the firmware reads RedoxFS, so the FAT partition holds only the firmware |
+| [The VPU as the first block device](https://github.com/redox-rpi/rpi-open-firmware/issues/113) | Redox reads sectors, or whole files, through the mailbox; no initramfs loaded up front |
+| [`auto_initramfs=1`](https://github.com/redox-rpi/rpi-open-firmware/issues/68) | Broadcom's key: the initramfs is found by the kernel's name, no `initramfs` line needed |
+| [switch_root for Redox](https://github.com/redox-rpi/redox-rpi/issues/643) | the memory is freed once `/` is mounted (a Redox change) |
