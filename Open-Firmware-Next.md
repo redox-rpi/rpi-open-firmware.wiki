@@ -7,7 +7,7 @@ the SD card, with no second bootloader in between. "Next" sets it apart from
 the 2019 [rpi-open-firmware](rpi-open-firmware-2019) this repository started
 from.
 
-Epic: [#18 Own open boot firmware for the Pi 3B+](https://github.com/redox-rpi/rpi-open-firmware/issues/18)
+Goal and decision: [#18 Own open boot firmware for the Pi 3B+](https://github.com/redox-rpi/rpi-open-firmware/issues/18)
 (replace `bootcode.bin`, `start.elf` and `armstub`); the work items are on the
 [work board](https://github.com/orgs/redox-rpi/projects/3).
 
