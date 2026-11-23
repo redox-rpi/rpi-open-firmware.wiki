@@ -18,7 +18,7 @@ firmware boots unchanged. Keys it does not know are ignored, as Broadcom's
 | `dtoverlay=NAME[,...]` | – | applied on the VPU from `overlays/NAME.dtbo`; parameters not supported (a message) |
 | `dtparam=...` | – | not supported (a message) |
 | `cmdline=NAME` | `cmdline.txt` | its first line becomes `/chosen bootargs` |
-| `temp_limit=C` | 85 | with [PR #109](https://github.com/redox-rpi/rpi-open-firmware/pull/109): 40–85 °C, throttling starts 5 °C below it ([Power](Next-power#temperature-and-throttling)) |
+| `temp_limit=C` | 85 | 40–85 °C, lower only, throttling starts 5 °C below it ([Power](Next-power#temperature-and-throttling)) |
 | `boot_title=TEXT` | the build ID | the title line of the [boot screen](Next-boot-screen); our own key, Broadcom's firmware ignores it |
 
 Not followed: `include` and `os_prefix` (a message). Not read at all:

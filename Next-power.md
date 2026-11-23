@@ -47,9 +47,6 @@ Other clocks keep the rate the firmware set: the VPU from PLLC
 
 ## Temperature and throttling
 
-With [PR #109](https://github.com/redox-rpi/rpi-open-firmware/pull/109) (issue [#108](https://github.com/redox-rpi/rpi-open-firmware/issues/108), not merged and not tested on the Pi
-yet; until then the firmware reads no sensor and says "never throttled"):
-
 - **Sensor:** the SoC sensor at `0x7e212000`, read as Linux's
   `bcm2835_thermal` does: millidegrees = 407000 − 538 × reading. The
   firmware starts its clock (19.2 MHz / 10) and the sensor itself.

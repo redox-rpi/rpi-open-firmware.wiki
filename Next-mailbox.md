@@ -50,9 +50,9 @@ know keeps it clear.
 | `0x00030047` | measured rate | |
 | `0x00038002` | set clock rate | the ARM clock only, 600 MHz to the max; other clocks keep their rate ([Power](Next-power)) |
 | `0x00038042` | set SDHOST clock | "not set by the firmware" (~0), so the driver programs the divider itself |
-| `0x00030006` | temperature | with [PR #109](https://github.com/redox-rpi/rpi-open-firmware/pull/109): the SoC sensor in millidegrees; before it not answered |
-| `0x0003000a` | max temperature | 85 °C, or `temp_limit` ([PR #109](https://github.com/redox-rpi/rpi-open-firmware/pull/109)) |
-| `0x00030046` | throttled | never; with [PR #109](https://github.com/redox-rpi/rpi-open-firmware/pull/109) bits 1, 2 (now) and 17, 18 (since the start), see [Power](Next-power#temperature-and-throttling) |
+| `0x00030006` | temperature | the SoC sensor in millidegrees |
+| `0x0003000a` | max temperature | `temp_limit` from config.txt, default 85 °C |
+| `0x00030046` | throttled | bits 1, 2 while throttled, 17, 18 once since the start, see [Power](Next-power#temperature-and-throttling) |
 | `0x00030048` | notify reboot | |
 
 **Framebuffer**
