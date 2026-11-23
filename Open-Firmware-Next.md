@@ -19,6 +19,7 @@ and [`armstub/`](https://github.com/redox-rpi/rpi-open-firmware/tree/redox-rpi/a
 | [bootcode.bin](Next-bootcode-bin) | the one VPU file: clocks, SDRAM, SD card, loading, ARM start; stays running as the mailbox service |
 | [config.txt and cmdline.txt](Next-config-txt) | the keys and filters it reads, so a card made for Broadcom's firmware boots unchanged |
 | [armstub8](Next-armstub8) | the first ARM code: EL3 set-up, spin table for cores 1–3, PSCI |
+| [OS interface](Next-os-interface) | CPU state at the kernel entry, memory map, files on the card, what runs alongside the OS |
 | [Devicetree](Next-devicetree) | which devicetree is loaded and what the firmware writes into it |
 | [Mailbox](Next-mailbox) | the property tags the firmware answers while the OS runs |
 | [Boot screen](Next-boot-screen) | HDMI, the progress panel, the handover to the OS framebuffer, boot steps from the OS |
@@ -52,7 +53,7 @@ flowchart LR
 4. **SD card and FAT**: SDHOST, 4-bit, 50 MHz (about 22 MB/s), FAT16 or
    FAT32, root directory with long names.
 5. **config.txt** and **cmdline.txt** are read ([config.txt](Next-config-txt)).
-6. **Loading**, each to a fixed place in the ARM's memory (table below):
+6. **Loading**, each to a fixed place in the ARM's memory ([memory map](Next-os-interface#memory-arm-addresses-1-gb-board)):
    the armstub, the kernel, the devicetree, the initramfs.
 7. **Devicetree**: overlays applied, `/memory`, `/chosen` and `/psci` set
    ([Devicetree](Next-devicetree)).
@@ -71,56 +72,12 @@ Release builds print one line per step on the serial console (GPIO 14/15,
 
 ## The interface between firmware and OS
 
-What an OS kernel can rely on when it starts on this firmware. It follows
-the arm64 Linux boot protocol and Broadcom's firmware, so a kernel that
-boots on Broadcom's firmware boots here too.
-
-**CPU state at the kernel entry**
-
-| | |
-|---|---|
-| Core 0 | AArch64, EL2, MMU and caches off, at the kernel's load address `0x80000` |
-| Registers | x0 = the devicetree's address, x1–x3 = 0 |
-| Cores 1–3 | in the armstub, `wfe` on their spin-table slot (`0xe0`, `0xe8`, `0xf0`) until the kernel writes an address there and sends `sev`; the slots are in the devicetree as `cpu-release-addr` |
-| Timer | CNTFRQ_EL0 = 19.2 MHz, CNTVOFF_EL2 = 0 |
-| Secure calls | PSCI 1.0 by SMC (`SYSTEM_OFF`, `SYSTEM_RESET`), announced in `/psci` |
-
-**Memory (ARM addresses, 1 GB board)**
-
-| Address | What |
-|---|---|
-| `0x0`–`0xfff` | armstub8 with the spin table; kept from the kernel by the devicetree's `/memreserve/` |
-| `0x80000` | kernel image |
-| `0x2000000` | devicetree, with 1 MB room to grow |
-| `0x2100000` | initramfs; its start and end are in `/chosen` |
-| `0x0`–`0x3e000000` | the ARM's memory (SDRAM minus 32 MB), as in `/memory` and the mailbox |
-| `0x3e000000`–`0x40000000` | the VPU's 32 MB: its own data and the framebuffer (from 4 MB in, up to 12 MB) |
-| `0x3f000000` | peripherals |
-
-**Files on the SD card** (first FAT partition)
-
-| File | Needed | What |
-|---|---|---|
-| `bootcode.bin` | yes | this firmware |
-| `config.txt` | no | keys and filters ([config.txt](Next-config-txt)) |
-| `kernel8.img` or `kernel=` | yes | the kernel |
-| `cmdline.txt` or `cmdline=` | no | first line becomes `/chosen bootargs` |
-| devicetree | no | `device_tree=`, or a merged one by board, or Broadcom's for the board plus `overlays/` |
-| `initramfs NAME` | no | loaded after the devicetree |
-| `armstub=` or `armstub8.bin` | no | otherwise the built-in armstub8 |
-
-No `start*.elf` and no `fixup*.dat` are read.
-
-**While the OS runs**
-
-- **Mailbox** channel 8, Broadcom's property format: board, memory, MAC,
-  clocks, power, temperature and the framebuffer ([Mailbox](Next-mailbox)).
-- **Framebuffer**: allocated through the mailbox, shown by the HVS on HDMI.
-  The boot screen's panel is copied into it at the handover.
-- **Boot steps**: tag `0x000f0002` lets the OS move the boot screen's bar
-  and add lines until its own console takes over ([Boot screen](Next-boot-screen)).
-- **Halt and reset**: PSCI in the armstub, a watchdog reset; after a halt
-  the firmware stays off until GPIO 3 goes low ([Power](Next-power)).
+A kernel starts as on Broadcom's firmware (arm64 boot protocol): core 0
+in AArch64 at EL2 at `0x80000`, x0 = the devicetree, cores 1–3 in the
+spin table, PSCI for halt and reset. While the OS runs, the VPU answers
+the mailbox, shows the OS's framebuffer on HDMI and can draw the OS's boot
+steps. Details, with the memory map and the files on the card:
+[OS interface](Next-os-interface).
 
 ## Features compared
 

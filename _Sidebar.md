@@ -4,6 +4,7 @@
 - [Boot and OS interface](Open-Firmware-Next)
 - [bootcode.bin](Next-bootcode-bin)
 - [config.txt](Next-config-txt)
+- [OS interface](Next-os-interface)
 - [armstub8](Next-armstub8)
 - [Devicetree](Next-devicetree)
 - [Mailbox](Next-mailbox)

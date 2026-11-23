@@ -7,7 +7,7 @@ the details.
 |---|---|
 | **AArch64** | The 64-bit mode of the ARM cores. Redox runs in it; the firmware starts the ARM in it. |
 | **ARM** | The four Cortex-A53 cores that run Redox. On the Pi they start only after the VPU's firmware has set up the chip. |
-| **armstub / `armstub8`** | A small piece of ARM code at address 0 that runs first on the ARM cores. It sets up the cores, parks cores 1–3 in the spin table and jumps to the kernel. Ours also answers PSCI. [Broadcom's](Broadcom-armstub8), [ours](Open-Firmware-Next#m2-arm-start-and-armstub8) |
+| **armstub / `armstub8`** | A small piece of ARM code at address 0 that runs first on the ARM cores. It sets up the cores, parks cores 1–3 in the spin table and jumps to the kernel. Ours also answers PSCI. [Broadcom's](Broadcom-armstub8), [ours](Next-armstub8) |
 | **BCM2837 / BCM2710** | The chip of the Pi 3B+ and the Pi Zero 2 W (RP3A0 is the same chip with memory on top). The devicetrees call it BCM2710. [Models](Models) |
 | **Boot ROM** | Code inside the chip that cannot be changed. It looks for `bootcode.bin` on the SD card, loads it into the VPU's cache and starts it. |
 | **Boot screen** | Our panel on HDMI with a title, a progress bar and the boot steps, shown until Redox draws its own picture (#20). |

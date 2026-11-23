@@ -41,7 +41,7 @@ mailbox service afterwards.
 | SD card | `sd.c` | SDHOST, read only, 4-bit at 50 MHz, with a slower-clock retry |
 | FAT | `fat.c` | FAT16/32, root directory, long names, any case |
 | config.txt | `config.c` | [keys and filters](Next-config-txt) |
-| Loading | `boot64.c` | armstub, kernel, devicetree, initramfs ([memory](Open-Firmware-Next#the-interface-between-firmware-and-os)) |
+| Loading | `boot64.c` | armstub, kernel, devicetree, initramfs ([memory](Next-os-interface#memory-arm-addresses-1-gb-board)) |
 | Devicetree | `dt.c` | overlays, `/memory`, `/chosen`, `/psci` ([Devicetree](Next-devicetree)) |
 | Power | `power.c`, `i2c.c` | image and USB domains, USB PHY; on the 3B+ the LAN chip through the GPIO expander |
 | ARM start | `arm.c` | address map, ARM clock (PLLB), ARM power domain, bridge, AArch64 bit |
