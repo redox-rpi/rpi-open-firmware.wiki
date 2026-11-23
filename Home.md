@@ -8,7 +8,7 @@ How to build, flash and test is in the repository (`bootcode/README.md`, `armstu
 
 | Page | What |
 |---|---|
-| [Open Firmware Next](Open-Firmware-Next) | Our firmware: the next release, scope, state, boot time, and how we got here |
+| [Open Firmware Next](Open-Firmware-Next) | Our firmware: the boot step by step, the interface to the OS, and one page per component |
 | [Boot chain](Boot-chain) | Which pieces start Redox in each redox-rpi release, and the end goal |
 
 Work board: [project 3](https://github.com/orgs/redox-rpi/projects/3) · Next release: [v0.1.0](https://github.com/redox-rpi/rpi-open-firmware/milestone/1), status in [#63](https://github.com/redox-rpi/rpi-open-firmware/issues/63) · Test results: [pi-tests](https://github.com/redox-rpi/pi-tests/blob/main/queue.md#done)

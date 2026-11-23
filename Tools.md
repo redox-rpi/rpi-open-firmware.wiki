@@ -23,7 +23,7 @@ repository READMEs; this page says what each tool is for.
 
 | Tool | For | Where |
 |---|---|---|
-| Serial monitor (`MONITOR=1`) | test builds only: read registers, load a payload over serial, run it | [Open Firmware Next](Open-Firmware-Next#serial-monitor-test-builds-only), `bootcode/rbc-load.sh` |
-| Boot selector | the test Pi's card: our monitor with Broadcom's `bootcode.bin` built in, so tests need no card swap | [Open Firmware Next](Open-Firmware-Next#boot-selector-the-test-pis-card) |
+| Serial monitor (`MONITOR=1`) | test builds only: read registers, load a payload over serial, run it | [Monitor](Next-monitor#serial-monitor-make-monitor1), `bootcode/rbc-load.sh` |
+| Boot selector | the test Pi's card: our monitor with Broadcom's `bootcode.bin` built in, so tests need no card swap | [Monitor](Next-monitor#boot-selector-make-monitor1-chain_image) |
 | socdump | a Redox tool that dumps registers as reference values | [socdump](Socdump) |
 | Test set-up | serial console, power switch (Shelly plug), HDMI capture (NanoKVM), test queue and reports | [redox-rpi/pi-tests](https://github.com/redox-rpi/pi-tests) |

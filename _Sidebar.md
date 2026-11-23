@@ -1,10 +1,17 @@
 **[Home](Home)** · [Glossary](Glossary)
 
 **Open Firmware Next**
-- [Now and history](Open-Firmware-Next)
+- [Boot and OS interface](Open-Firmware-Next)
+- [bootcode.bin](Next-bootcode-bin)
+- [config.txt](Next-config-txt)
+- [armstub8](Next-armstub8)
+- [Devicetree](Next-devicetree)
+- [Mailbox](Next-mailbox)
+- [Boot screen](Next-boot-screen)
+- [Power and clocks](Next-power)
+- [Monitor and selector](Next-monitor)
 - [Boot chain](Boot-chain)
-- [Project 3](https://github.com/orgs/redox-rpi/projects/3)
-- [v0.1.0 status](https://github.com/redox-rpi/rpi-open-firmware/issues/63)
+- [Work board](https://github.com/orgs/redox-rpi/projects/3)
 
 **Broadcom's firmware**
 - [All files](Broadcom)
