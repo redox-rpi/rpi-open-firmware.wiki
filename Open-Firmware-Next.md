@@ -25,6 +25,7 @@ and [`armstub/`](https://github.com/redox-rpi/rpi-open-firmware/tree/redox-rpi/a
 | [config.txt and cmdline.txt](Next-config-txt) | the keys and filters it reads, so a card made for Broadcom's firmware boots unchanged |
 | [armstub8](Next-armstub8) | the first ARM code: EL3 set-up, spin table for cores 1–3, PSCI |
 | [OS interface](Next-os-interface) | CPU state at the kernel entry, memory map, files on the card, what runs alongside the OS |
+| [initramfs](Initramfs) | the first file system for the kernel: how it is loaded and handed over, size and boot time |
 | [Devicetree](Next-devicetree) | which devicetree is loaded and what the firmware writes into it |
 | [Mailbox](Next-mailbox) | the property tags the firmware answers while the OS runs |
 | [Boot screen](Next-boot-screen) | HDMI, the progress panel, the handover to the OS framebuffer, boot steps from the OS |

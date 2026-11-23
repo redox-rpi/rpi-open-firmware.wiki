@@ -22,7 +22,7 @@ firmware boots here too.
 | `0x0`–`0xfff` | armstub8 with the spin table; kept from the kernel by the devicetree's `/memreserve/` |
 | `0x80000` | kernel image |
 | `0x2000000` | devicetree, with 1 MB room to grow |
-| `0x2100000` | initramfs; its start and end are in `/chosen` |
+| `0x2100000` | [initramfs](Initramfs); its start and end are in `/chosen` |
 | `0x0`–`0x3e000000` | the ARM's memory (SDRAM minus 32 MB), as in `/memory` and the mailbox |
 | `0x3e000000`–`0x40000000` | the VPU's 32 MB: its own data and the framebuffer (from 4 MB in, up to 12 MB) |
 | `0x3f000000` | peripherals |
@@ -36,7 +36,7 @@ firmware boots here too.
 | `kernel8.img` or `kernel=` | yes | the kernel |
 | `cmdline.txt` or `cmdline=` | no | first line becomes `/chosen bootargs` |
 | devicetree | no | `device_tree=`, or a merged one by board, or Broadcom's for the board plus `overlays/` |
-| `initramfs NAME` | no | loaded after the devicetree |
+| `initramfs NAME` | no | loaded after the devicetree ([initramfs](Initramfs)) |
 | `armstub=` or `armstub8.bin` | no | otherwise the built-in armstub8 |
 
 No `start*.elf` and no `fixup*.dat` are read.

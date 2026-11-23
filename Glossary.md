@@ -19,7 +19,7 @@ the details.
 | **`fixup.dat`** | A data file that belongs to `start.elf` and fixes its memory layout. Our firmware does not need it. [fixup.dat](Broadcom-fixup-dat) |
 | **HDMI, pixel valve** | The HDMI block sends the picture to the monitor. The pixel valve sets the timing (1080p60) between the HVS and HDMI. |
 | **HVS** | Hardware Video Scaler: reads framebuffers from memory and composes the picture that goes out on HDMI. |
-| **initramfs** | The file the kernel gets in memory at start: on the release card, Redox's initfs and its RedoxFS together. Its size sets most of the firmware's load time. |
+| **initramfs** | The file system the kernel finds in memory at its start, loaded by the firmware next to the kernel; on Redox the initfs (`init` and the first drivers), on a live card with the whole RedoxFS. [initramfs](Initramfs) |
 | **`kernel8.img`** | On a redox-rpi card: `rpi-boot-stub` with the Redox kernel built in. |
 | **lk-overlay** | librerpi's open firmware on the LK kernel. A reference for us; no code taken. [lk-overlay](lk-overlay) |
 | **Mailbox** | How the ARM asks the VPU firmware for things: memory split, board revision, MAC address, clocks, framebuffer. Our firmware answers the requests Redox uses (#26). |
