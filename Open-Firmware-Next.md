@@ -17,19 +17,36 @@ block, built with `-Wall -Wextra -Werror`, and every file names where its
 code comes from. GPLv2+. Code: [`bootcode/`](https://github.com/redox-rpi/rpi-open-firmware/tree/redox-rpi/bootcode)
 and [`armstub/`](https://github.com/redox-rpi/rpi-open-firmware/tree/redox-rpi/armstub).
 
-## Components
+## Files and features
+
+**Firmware files** (what Open Firmware Next is made of)
 
 | Page | What it is |
 |---|---|
 | [bootcode.bin](Next-bootcode-bin) | the one VPU file: clocks, SDRAM, SD card, loading, ARM start; stays running as the mailbox service |
+| [armstub8](Next-armstub8) | the first ARM code: EL3 set-up, spin table for cores 1–3, PSCI; built into `bootcode.bin`, or a file on the card |
+
+**Files it reads from the card** (made for the OS or the board)
+
+| Page | What it is |
+|---|---|
 | [config.txt and cmdline.txt](Next-config-txt) | the keys and filters it reads, so a card made for Broadcom's firmware boots unchanged |
-| [armstub8](Next-armstub8) | the first ARM code: EL3 set-up, spin table for cores 1–3, PSCI |
-| [OS interface](Next-os-interface) | CPU state at the kernel entry, memory map, files on the card, what runs alongside the OS |
+| [Devicetree](Next-devicetree) | which devicetree and overlays are loaded and what the firmware writes into them |
 | [initramfs](Initramfs) | the first file system for the kernel: how it is loaded and handed over, size and boot time |
-| [Devicetree](Next-devicetree) | which devicetree is loaded and what the firmware writes into it |
+
+**Features** (what the firmware does for the OS)
+
+| Page | What it is |
+|---|---|
+| [OS interface](Next-os-interface) | CPU state at the kernel entry, memory map, files on the card, what runs alongside the OS |
 | [Mailbox](Next-mailbox) | the property tags the firmware answers while the OS runs |
 | [Boot screen](Next-boot-screen) | HDMI, the progress panel, the handover to the OS framebuffer, boot steps from the OS |
-| [Power and clocks](Next-power) | halt and reset, the power domains switched on for the OS, the ARM clock |
+| [Power and clocks](Next-power) | halt and reset, the power domains switched on for the OS, the ARM clock, temperature and throttling |
+
+**For firmware development**
+
+| Page | What it is |
+|---|---|
 | [Monitor and boot selector](Next-monitor) | test builds only: the serial monitor and the test Pi's card |
 
 How this compares with Broadcom's chain: [Boot chain](Boot-chain) and

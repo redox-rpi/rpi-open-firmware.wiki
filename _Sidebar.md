@@ -2,16 +2,26 @@
 
 **Open Firmware Next**
 - [Boot and OS interface](Open-Firmware-Next)
+
+*Firmware files*
 - [bootcode.bin](Next-bootcode-bin)
-- [config.txt](Next-config-txt)
-- [OS interface](Next-os-interface)
-- [initramfs](Initramfs)
 - [armstub8](Next-armstub8)
+
+*Files it reads*
+- [config.txt](Next-config-txt)
 - [Devicetree](Next-devicetree)
+- [initramfs](Initramfs)
+
+*Features*
+- [OS interface](Next-os-interface)
 - [Mailbox](Next-mailbox)
 - [Boot screen](Next-boot-screen)
 - [Power and clocks](Next-power)
+
+*Development*
 - [Monitor and selector](Next-monitor)
+
+*More*
 - [Boot chain](Boot-chain)
 - [Work board](https://github.com/orgs/redox-rpi/projects/3)
 
