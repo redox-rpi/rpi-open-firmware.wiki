@@ -8,7 +8,8 @@ the 2019 [rpi-open-firmware](rpi-open-firmware-2019) this repository started
 from.
 
 Work is grouped in area epics, each with its feature issues: [Boot picture](https://github.com/redox-rpi/rpi-open-firmware/issues/94), [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95),
-[Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96), [Boot time](https://github.com/redox-rpi/rpi-open-firmware/issues/97), [Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98), [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99), [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100), [Release card](https://github.com/redox-rpi/rpi-open-firmware/issues/101).
+[Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96), [Boot time](https://github.com/redox-rpi/rpi-open-firmware/issues/97), [Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98), [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99), [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100), [Release card](https://github.com/redox-rpi/rpi-open-firmware/issues/101),
+[GPU, camera and video codecs](https://github.com/redox-rpi/rpi-open-firmware/issues/103).
 Decision record: [#18](https://github.com/redox-rpi/rpi-open-firmware/issues/18).
 
 It is flat C for the VPU (VideoCore IV), no RTOS, one file per hardware
@@ -85,39 +86,38 @@ steps. Details, with the memory map and the files on the card:
 
 ## Features compared
 
-Each row names its area epic. The epic collects all present and future
-feature issues of the area, so this table does not list single issues.
+The Open Firmware Next column says what is there and links the area epic,
+which collects all present and future feature issues of the area.
 
 | Feature | Broadcom | Open Firmware Next |
 |---|---|---|
-| Boot from the SD card | yes | [yes](Next-bootcode-bin), SDHOST 4-bit, 50 MHz<br>Epic: [Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96) |
-| Boot from USB | yes | –<br>Epic: [Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96) |
-| Boot from the network | yes (3B+ from the ROM) | –<br>Epic: [Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96) |
-| `config.txt` keys and filters | all | [the boot keys](Next-config-txt)<br>Epic: [Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98) |
-| tryboot (`[tryboot]` filter) | yes | –<br>Epic: [Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98) |
-| Devicetree overlays | with parameters | [without parameters](Next-devicetree)<br>Epic: [Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98) |
-| Boot picture | rainbow square (`disable_splash=1`: none) | [progress panel with steps](Next-boot-screen), steps from the OS through tag `0x000f0002`<br>Epic: [Boot picture](https://github.com/redox-rpi/rpi-open-firmware/issues/94) |
-| Custom boot picture or animation | – | –<br>Epic: [Boot picture](https://github.com/redox-rpi/rpi-open-firmware/issues/94) |
-| HDMI mode | from EDID | [1080p60 fixed](Next-boot-screen)<br>Epic: [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
-| Audio over HDMI | yes, through `start.elf` (VCHIQ); Linux with KMS and Redox drive the HDMI audio themselves and do not use it | –<br>Epic: [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
-| Framebuffer for the OS | yes | [yes](Next-mailbox)<br>Epic: [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
-| Composite video (TV out) | yes (3B+ jack, Zero 2 W pads) | –<br>Epic: [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
-| DSI display | yes | –<br>Epic: [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
-| Mailbox property tags | many | [the set an OS on these boards asks](Next-mailbox)<br>Epic: [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) |
-| GPU memory split (`gpu_mem`) | yes | fixed: 32 MB for the VPU<br>Epic: [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) |
-| Profiling counters for GPU and display | – | [tag `0x000f0001`](Next-mailbox)<br>Epic: [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) |
-| Boot time to the OS | – | [boot flow](#the-boot-step-by-step)<br>Epic: [Boot time](https://github.com/redox-rpi/rpi-open-firmware/issues/97) |
-| ARM clock changes | yes, with core voltage | [600–1200 MHz, no voltage control](Next-power)<br>Epic: [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
-| Temperature reading and throttling | SoC sensor, tag `0x00030006`, throttles from about 80 °C | – (mailbox says max 85 °C, never throttled)<br>Epic: [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
-| Halt and wake on GPIO 3 | yes | [yes, PSCI `SYSTEM_OFF`](Next-power)<br>Epic: [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
-| Reset | watchdog | [PSCI `SYSTEM_RESET`, watchdog](Next-armstub8)<br>Epic: [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
-| Release card for 3B+ and Zero 2 W | – | [releases](https://github.com/redox-rpi/rpi-open-firmware/releases)<br>Epic: [Release card](https://github.com/redox-rpi/rpi-open-firmware/issues/101) |
-| 3D (V3D power, clock, GPU memory) | yes | – |
-| Video codecs | yes (inside `start*.elf`) | – |
-| Camera (CSI, `start_x.elf`) | yes | – |
-| Analog audio jack (3B+) | yes, through `start.elf` (VCHIQ); Linux and Redox drive the PWM themselves | – |
-| Open source | no (licence: unmodified files only) | [yes, GPLv2+](Next-bootcode-bin) |
+| Boot from the SD card | yes | [yes](Next-bootcode-bin), SDHOST 4-bit, 50 MHz<br>[Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96) |
+| Boot from USB | yes | [Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96) |
+| Boot from the network | yes (3B+ from the ROM) | [Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96) |
+| `config.txt` keys and filters | all | [the boot keys](Next-config-txt)<br>[Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98) |
+| tryboot (`[tryboot]` filter) | yes | [Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98) |
+| Devicetree overlays | with parameters | [without parameters](Next-devicetree)<br>[Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98) |
+| Boot picture | rainbow square (`disable_splash=1`: none) | [progress panel with steps](Next-boot-screen), steps from the OS through tag `0x000f0002`<br>[Boot picture](https://github.com/redox-rpi/rpi-open-firmware/issues/94) |
+| Custom boot picture or animation | – | [Boot picture](https://github.com/redox-rpi/rpi-open-firmware/issues/94) |
+| HDMI mode | from EDID | [1080p60 fixed](Next-boot-screen)<br>[HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
+| Audio over HDMI | yes, through `start.elf` (VCHIQ); Linux with KMS and Redox drive the HDMI audio themselves and do not use it | [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
+| Framebuffer for the OS | yes | [yes](Next-mailbox)<br>[HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
+| Composite video (TV out) | yes (3B+ jack, Zero 2 W pads) | [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
+| DSI display | yes | [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
+| Mailbox property tags | many | [the set an OS on these boards asks](Next-mailbox)<br>[Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) |
+| GPU memory split (`gpu_mem`) | yes | fixed: 32 MB for the VPU<br>[Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) |
+| Profiling counters for GPU and display | – | [tag `0x000f0001`](Next-mailbox)<br>[Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) |
+| Boot time to the OS | – | [boot flow](#the-boot-step-by-step)<br>[Boot time](https://github.com/redox-rpi/rpi-open-firmware/issues/97) |
+| ARM clock changes | yes, with core voltage | [600–1200 MHz, no voltage control](Next-power)<br>[Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
+| Temperature reading and throttling | SoC sensor, tag `0x00030006`, throttles from about 80 °C | – (mailbox says max 85 °C, never throttled)<br>[Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
+| Halt and wake on GPIO 3 | yes | [yes, PSCI `SYSTEM_OFF`](Next-power)<br>[Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
+| Reset | watchdog | [PSCI `SYSTEM_RESET`, watchdog](Next-armstub8)<br>[Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
+| Release card for 3B+ and Zero 2 W | – | [releases](https://github.com/redox-rpi/rpi-open-firmware/releases)<br>[Release card](https://github.com/redox-rpi/rpi-open-firmware/issues/101) |
+| 3D (V3D power, clock, GPU memory) | yes | [GPU, camera and video codecs](https://github.com/redox-rpi/rpi-open-firmware/issues/103) |
+| Video codecs | yes (inside `start*.elf`) | [GPU, camera and video codecs](https://github.com/redox-rpi/rpi-open-firmware/issues/103) |
+| Camera (CSI, `start_x.elf`) | yes | [GPU, camera and video codecs](https://github.com/redox-rpi/rpi-open-firmware/issues/103) |
+| Analog audio jack (3B+) | yes, through `start.elf` (VCHIQ); Linux and Redox drive the PWM themselves | not a firmware task: the OS drives the PWM |
+| Open source | no (licence: unmodified files only) | [yes, GPLv2+](https://github.com/redox-rpi/rpi-open-firmware) |
 
-"–" in the Open Firmware Next column: not there; the epic has the ideas and plans.
 
 Pi 4, 400 and 5 have other chips: see [BCM2711](BCM2711-open-firmware).
