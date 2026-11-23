@@ -14,7 +14,7 @@ Our own boot firmware for the Pi 3B+ and the Pi Zero 2 W: it replaces Broadcom's
 | **Work board** | [project 3](https://github.com/orgs/redox-rpi/projects/3) (views Board and By milestone) |
 | **Release checks** | [release-checklist.md](https://github.com/redox-rpi/rpi-open-firmware/blob/redox-rpi/docs/release-checklist.md) |
 
-The rest of this page is how we got here: the decision, the milestones and the findings on the way.
+Milestones and their state are on the [work board](https://github.com/orgs/redox-rpi/projects/3). The rest of this page is how we got here: the decision and the findings on the way.
 
 ## How it started (#18)
 
@@ -37,18 +37,6 @@ Ours is flat C for the VPU: one file per hardware block, `-Wall -Wextra
 [`bootcode/`](https://github.com/redox-rpi/rpi-open-firmware/tree/redox-rpi/bootcode)
 on the default branch `redox-rpi`, with commands and files listed in its README. GPLv2+, because the SDRAM,
 clock, UART and ARM sequences come from rpi-open-firmware.
-
-## Milestones
-
-| | What | State |
-|---|---|---|
-| **M1** | Stage 1: VPU clock, UART, SDRAM, memory test, heartbeat | **passed**, Pi test #265 |
-| Monitor | Test builds only (`MONITOR=1`): registers, load over serial, run, chain | **passed**, #269 |
-| Boot selector | Monitor with Broadcom's `bootcode.bin` built in, for the test Pi's card | **passed**, #313, #320 rerun |
-| M2 | Start the ARM in AArch64; load our `armstub8`, the kernel, initramfs and the devicetree from the SD card's FAT partition (SDHOST); cores 1–3 in the spin table | **done**: direct boot of Redox without U-Boot (PR #62, v0.1.0) |
-| M3 | A small service on the VPU that answers the mailbox (board, memory, MAC, clocks, temperature, power) for `rpi-firmwared`, `rpi-fbd` and the CPU governor | **done for what Redox asks**, plus our own tag 0x000f0002 for Redox's boot steps (#43) |
-| M4 | HDMI and a framebuffer (PLLH, HVS, pixel valve, HDMI) | **done**: boot screen with progress bar on HDMI, handover to Redox's framebuffer (v0.1.0); EDID and modes open (#76) |
-| M5 | Network boot; what 3D needs (V3D power and clock, GPU memory) | not started |
 
 ## M1: stage 1
 
