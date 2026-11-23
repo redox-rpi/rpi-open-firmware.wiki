@@ -1,179 +1,88 @@
-# Boot chain by release
+# Boot chain
 
-**Draft, 2026-11-11.** Which pieces start Redox on the Pi 3B+ in each
-redox-rpi release, which of them come from Broadcom, and the steps
-towards no Broadcom code after the Boot ROM. Per-piece reference in
-redox-rpi's [architecture.md](https://github.com/redox-rpi/redox-rpi/blob/main/docs/architecture.md#what-runs-where),
-day-to-day boot state in its [boot topic](https://github.com/redox-rpi/redox-rpi/blob/main/docs/topics/boot.md), our
-firmware in [Open Firmware Next](Open-Firmware-Next). The v0.6.0 and end-goal
-sections are proposals; the maintainer decides them
-([#18](https://github.com/redox-rpi/rpi-open-firmware/issues/18),
-[#19](https://github.com/redox-rpi/rpi-open-firmware/issues/19)).
-
-## The Broadcom pieces and what we know about them
+How a Pi 3B+ or Pi Zero 2 W starts an OS kernel: with Broadcom's closed
+firmware, and with our open one ([Open Firmware Next](Open-Firmware-Next)).
+Which pieces each chain has, what each piece does, and what stays closed.
 
 The Pi has two kinds of processor: the **VPU** (VideoCore IV), which
-starts first and owns clocks, memory and display, and the four
-**ARM Cortex-A53** cores, where Redox runs.
+starts first and owns clocks, memory and the display, and the four
+**ARM Cortex-A53** cores, where the OS runs.
 
-| Piece | Runs on | Source | What we know | Do we still need it? |
-|---|---|---|---|---|
-| Boot ROM | VPU | in the chip, closed | Looks for `bootcode.bin` on SD, then USB or the network (network boot is in ROM on the 3B+). Loads at most 128 KiB into the L2 cache at `0x80000000` and jumps to `0x80000200`. Never writes the OTP. | Yes, always: it cannot be replaced, and it cannot be broken either. |
-| `bootcode.bin` | VPU, L2 cache | closed, 52 KB (1.20260915) | Sets the PLLs and brings up the 1 GB SDRAM, then loads `start*.elf`. We have behaviour notes from an internal disassembly (register order and values, not published). Our M1 does the same job and passed on the Pi. | Today yes. Our own one (M1) works; see v0.5 dev below. |
-| `start_cd.elf` + `fixup_cd.dat` | VPU, SDRAM | closed; ThreadX RTOS | Reads `config.txt`, sets clocks, splits memory (`gpu_mem=16` picks the cut-down `_cd` variant), sets up HDMI and the framebuffer, fills in the devicetree (memory, MAC, serial), loads the kernel, starts the ARM. **Keeps running** and answers the mailbox (below). `fixup*.dat` is the relocation data that matches the memory split. | Yes. This is the big one: replacing it is #18 M2 to M4. |
-| `armstub8` | ARM, EL3 | built into `start*.elf`; source BSD ([`armstub8.S`](https://github.com/raspberrypi/tools/blob/master/armstubs/armstub8.S)) | Timer frequency, SMP bit, EL3 to EL2, parks cores 1–3 in the spin table. | Our own build of the BSD source (`armstub8-redox.bin`) booted on the Pi; not used by any image yet. |
-| Devicetree `bcm2710-rpi-3-b-plus.dtb` + overlays | read by the firmware | open (Raspberry Pi Linux tree) | Hardware description; the firmware adds memory size, MAC and serial at boot. | Yes, but it is open source. |
-| `LICENCE.broadcom` | – | – | The terms under which the closed files may be passed on. | Must ship with every card that carries Broadcom files. |
+## The two chains
 
-**What `start.elf` does after boot (the mailbox).** Several of our parts
-ask the running VPU firmware for things over the mailbox property
-interface. Each of these breaks the day `start.elf` is gone, unless our
-own VPU code answers instead (#18 M3, M4):
-
-| Who asks | For what |
-|---|---|
-| U-Boot | board revision, memory size, MAC address |
-| `rpi-boot-stub` (direct boot) | switch the USB power domain on |
-| `rpi-firmwared` | temperature, throttling, clocks, ARM clock 600 → 1400 MHz |
-| CPU governor (`/etc/rpi-firmware/governor`) | ARM clock changes |
-| `rpi-fbd` (console, desktop) | the framebuffer |
-| `rpi-update` | the tryboot flag |
-
-Not part of the boot, but also a Broadcom/Cypress blob: the Wi-Fi chip's
-firmware, for the day the Wi-Fi theme starts.
-
-## Releases
-
-![Boot chain by release: which pieces start Redox in v0.4.0, v0.5.0, v0.5 dev and v0.6 dev](images/boot-chain-releases.svg)
-
-### v0.4.0 (released): firmware → U-Boot → Redox bootloader → kernel
+**Broadcom's firmware**
 
 ```mermaid
 flowchart LR
-  ROM[Boot ROM] --> BC[bootcode.bin<br/>Broadcom] --> SE[start_cd.elf<br/>Broadcom, ThreadX]
-  SE --> AS[armstub8<br/>built in] --> UB[U-Boot<br/>boot menu 3 s] --> BL[Redox bootloader<br/>UEFI] --> K[Redox kernel]
+  ROM[Boot ROM] --> BC[bootcode.bin<br/>Broadcom] --> SE[start*.elf + fixup*.dat<br/>Broadcom, ThreadX]
+  SE --> AS[armstub8<br/>built in] --> K[kernel<br/>or a bootloader]
+  SE -.stays.-> MB[mailbox service]
 ```
 
-- All four firmware pieces are Broadcom's, from the SD card.
-- U-Boot shows the boot menu (#243) and starts the card's entry after 3 s;
-  the other entries are network boot for our test network.
-- The Redox bootloader reads RedoxFS from the card's second partition.
-- `config.txt`: `arm_64bit=1`, `kernel=u-boot.bin`, `gpu_mem=16`.
-
-### v0.5.0 (plan, cut-off 2026-11-13): firmware → kernel, no U-Boot
+**Our firmware**
 
 ```mermaid
 flowchart LR
-  ROM[Boot ROM] --> BC[bootcode.bin<br/>Broadcom] --> SE[start_cd.elf<br/>Broadcom, ThreadX]
-  SE --> AS[armstub8<br/>built in] --> RS[kernel8.img<br/>rpi-boot-stub + kernel] --> K[Redox kernel<br/>initramfs = whole system]
+  ROM[Boot ROM] --> BC[bootcode.bin<br/>ours] --> AS[armstub8<br/>ours] --> K[kernel<br/>or a bootloader]
+  BC -.stays.-> MB[mailbox service]
 ```
 
-- Maintainer decision on #324: the release card boots straight from the
-  firmware (direct boot, #15, on main since PR #183), if the Pi 3B+ and
-  Zero 2 W tests pass by the cut-off. Otherwise v0.5.0 ships the U-Boot
-  card of v0.4.0 and this moves to v0.6.0.
-- `config.txt` changes to `kernel=kernel8.img` and
-  `initramfs initramfs followkernel` (`make-sdcard.sh --direct`).
-- The whole system runs from RAM (about 222 MiB); the FAT partition is
-  reached through `fatfsd`.
-- The firmware is still all Broadcom. What goes away is U-Boot and the
-  Redox bootloader: faster start, fewer pieces.
+Ours has one VPU stage instead of two: `bootcode.bin` does the work of
+both `bootcode.bin` and `start.elf`. Both chains start the kernel the same
+way (arm64 boot protocol, devicetree in x0), so a kernel or a bootloader
+such as U-Boot runs on either. Step by step and the exact interface:
+[Open Firmware Next](Open-Firmware-Next).
 
-### v0.6.0 or later (not decided)
+## Piece by piece
 
-There is no v0.6.0 milestone yet. Candidates:
-
-- Direct boot, if it misses v0.5.0.
-- `rpi-update` with tryboot and the watchdog fallback (Pi test #72).
-- Our own `armstub8` (the BSD source, built by us) instead of the one
-  inside `start.elf`: `armstub=armstub8-redox.bin` in `config.txt`. It
-  booted on the Pi; one more test with `uart_2ndstage=1` should show
-  that the firmware really loaded ours.
-- Our own `bootcode.bin` in a release card gains nothing yet: it can hand
-  over to Broadcom's chain only before it sets up the SDRAM. After our
-  SDRAM set-up, Broadcom's `bootcode.bin` fails (#269, #313, #320), and
-  starting Broadcom's `start.elf` straight from ours is untested. So the
-  first release with our VPU code needs our own replacement for
-  `start.elf` too, at least for booting (M2).
-
-## Development (test Pi)
-
-### v0.5 dev: the test Pi's network boot card
-
-```mermaid
-flowchart LR
-  ROM[Boot ROM] --> SEL{our bootcode.bin<br/>boot selector}
-  SEL -- no key within 5 s --> BC[bootcode.bin<br/>Broadcom, built in] --> SE[start_cd.elf] --> UB[U-Boot] -- TFTP/HTTP --> BL[Redox bootloader] --> K[Redox kernel]
-  SEL -- Enter on serial --> MON[monitor<br/>our SDRAM set-up,<br/>load and chain over serial]
-```
-
-- Only on the test Pi, not in any image. The card's `bootcode.bin` is our
-  boot selector (233c8c5, branch `bootcode` once
-  [#6](https://github.com/redox-rpi/rpi-open-firmware/pull/6) is merged).
-- Without a key it chains Broadcom's `bootcode.bin` before touching the
-  SDRAM, and the Pi boots exactly as before: U-Boot then fetches the
-  current image from homenodellm (see [netboot.md](https://github.com/redox-rpi/redox-rpi/blob/main/docs/netboot.md)).
-- With Enter on the serial console it keeps our monitor: our own SDRAM
-  set-up (1 GB, tested), and firmware test programs loaded over the
-  serial line. `reset` (watchdog) returns to the normal boot. Firmware
-  tests no longer need a card swap.
-- Direct-boot test cards for #324 are built from the same main
-  (`redox-rpi-direct-3bp-…`, `redox-rpi-direct-zero2w-…`).
-
-### v0.6 dev target (proposal)
-
-#18 M2: our `bootcode.bin` loads a 64-bit ARM stub, U-Boot and the
-devicetree from the SD card and starts the ARM itself, with no Broadcom
-code at all after the Boot ROM, chosen from the selector's monitor:
-
-```mermaid
-flowchart LR
-  ROM[Boot ROM] --> OWN[our bootcode.bin<br/>SDRAM, clocks, SD, FAT] --> AS[our armstub8] --> UB[U-Boot] --> BL[Redox bootloader] --> K[Redox kernel]
-```
-
-What breaks on this path until M3 and M4 exist: U-Boot's mailbox
-questions (MAC, memory), `rpi-firmwared`, the CPU clock (the ARM stays
-at its start clock), and the console and desktop on HDMI. Serial console
-and the network (with a fixed MAC) should work. This is development
-only; it is not a release path until M3 (the mailbox service) exists.
-
-Our ARM start for this is written (`arm` in the monitor, PR
-[#7](https://github.com/redox-rpi/rpi-open-firmware/pull/7), Pi test row
-332); loading from the SD card is not started.
-
-The alternative already ran on our Pi: librerpi's lk-overlay replaces
-`bootcode.bin` and `start.elf` with an LK RTOS on the VPU, started the
-ARM in AArch64 and reached our 64-bit test program (Pi tests #253 and
-#269, with three small patches; [lk-overlay](lk-overlay)). Its
-mailbox server answers only a few requests, and it builds with warnings
-allowed, which is why #18 chose our own code.
-
-## End goal (maintainer's decision)
-
-#18 states the goal: replace **all** of Broadcom's closed boot pieces;
-only the Boot ROM stays. In steps:
-
-![Steps towards no Broadcom code after the Boot ROM](images/boot-chain-end-goal.svg)
-
-| Step | Replaces | Then open | Still Broadcom |
+| Piece | Runs on | Broadcom's | Ours |
 |---|---|---|---|
-| today | – | U-Boot, bootloader, kernel, devicetree | ROM, `bootcode.bin`, `start.elf`, `armstub8` |
-| own `armstub8` | built-in stub | + ARM stub | ROM, `bootcode.bin`, `start.elf` |
-| M1 + M2 | `bootcode.bin`, `start.elf` for booting | + all boot code | ROM; no mailbox, no HDMI, ARM at start clock |
-| M3 | `start.elf` at run time (mailbox) | + clocks, temperature, MAC | ROM; no HDMI |
-| M4 | display | + framebuffer, console, desktop | ROM only |
-| M5 | 3D, network boot in our firmware | + V3D power and clock | ROM only |
+| Boot ROM | VPU | in the chip, closed; finds `bootcode.bin` on SD, USB or the network, loads at most 128 KiB into the L2 cache and jumps to `0x80000200` | the same: it cannot be replaced (and cannot be broken) |
+| `bootcode.bin` | VPU, L2 cache | [closed](Broadcom-bootcode-bin), 52 KB: PLLs, SDRAM, then loads `start*.elf`; SD, USB and network boot | [open](Next-bootcode-bin), about 48 KB: PLLs, SDRAM, SD card, `config.txt`, loads everything and starts the ARM; SD card only |
+| `start*.elf` + `fixup*.dat` | VPU, SDRAM | [closed](Broadcom-start-elf), ThreadX RTOS: `config.txt`, clocks, memory split, HDMI, devicetree, kernel load, ARM start | not used: done by our `bootcode.bin` |
+| armstub8 | ARM, EL3 | [built into `start.elf`](Broadcom-armstub8), BSD source | [ours](Next-armstub8), from the same BSD source, plus PSCI for halt and reset |
+| Devicetree + overlays | read by the firmware | open (Raspberry Pi Linux tree); the firmware adds memory, MAC, serial and more | the same files; ours applies the overlays and sets memory, `bootargs`, initramfs and `/psci` ([Devicetree](Next-devicetree)) |
+| Mailbox service | VPU, while the OS runs | inside `start.elf` | inside our `bootcode.bin` ([Mailbox](Next-mailbox)) |
+| Boot picture | VPU | rainbow square | progress panel with steps ([Boot screen](Next-boot-screen)) |
+| `LICENCE.broadcom` | – | must ship with every card that carries Broadcom files | not needed on a card with only our firmware |
 
-"100 % open source" is therefore not reachable on this hardware: the
-Boot ROM is part of the chip, and Wi-Fi would add another blob. "No
-Broadcom code after the Boot ROM" is reachable at M4 for the console
-and desktop, and at M5 for 3D.
+## What the OS asks the firmware
 
-Open questions for the maintainer:
+After boot, an OS talks to the running VPU firmware over the mailbox
+property interface: board revision, memory size, MAC address, clocks,
+power domains, temperature, the framebuffer. Broadcom's `start.elf`
+answers many more tags than an OS on these boards needs; ours answers the
+set listed on [Mailbox](Next-mailbox) and says so for any other tag (bit 31
+clear), so an OS can tell.
 
-- Whether the firmware becomes a project of its own (#19).
-- Whether we build M3 and M4 ourselves or take lk-overlay's mailbox
-  server and display code as a base.
-- From which release a card may carry our firmware: only once M3 and M4
-  are done, so nothing gets worse for users, or earlier as an
-  experimental card.
+## What stays closed
+
+| Piece | Why |
+|---|---|
+| Boot ROM | part of the chip |
+| Video codecs (H.264, MPEG-2, VC-1) | driven by code inside Broadcom's `start*.elf`; the block's registers are not documented. The open options are software decoding on the ARM or a codec driver of our own |
+| Wi-Fi and Bluetooth chip firmware | a Cypress/Broadcom blob loaded by the OS driver, not part of the boot |
+
+So "no Broadcom code after the Boot ROM" is reachable for booting,
+console and display; "100 % open" is not, because of the ROM.
+
+## What ours does not do yet
+
+| Broadcom's chain can | Ours |
+|---|---|
+| USB and network boot | SD card only |
+| HDMI modes from EDID, audio over HDMI | 1080p60 fixed, no audio |
+| 3D (V3D power and clock, GPU memory split) | not set up |
+| Overclocking with core voltage | no voltage control, ARM clock capped at the chip's rating |
+| tryboot, `[tryboot]` filter | not supported |
+
+## Other open VPU firmware
+
+- [rpi-open-firmware (2019)](rpi-open-firmware-2019): the C++ project this
+  repository started from; its SDRAM, clock and ARM start sequences are in
+  ours.
+- [lk-overlay](lk-overlay): the LK RTOS on the VPU; replaces
+  `bootcode.bin` and `start.elf`, started the ARM in AArch64 on our Pi;
+  a small mailbox server, no HDMI.
+- Pi 4 and 400: a different chain with an EEPROM bootloader, see
+  [BCM2711](BCM2711-open-firmware).
