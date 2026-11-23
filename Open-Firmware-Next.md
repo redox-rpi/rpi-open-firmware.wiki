@@ -8,7 +8,7 @@ the 2019 [rpi-open-firmware](rpi-open-firmware-2019) this repository started
 from.
 
 Work is grouped in area epics, each with its feature issues: [Boot picture](https://github.com/redox-rpi/rpi-open-firmware/issues/94), [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95),
-[Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96), [Boot time](https://github.com/redox-rpi/rpi-open-firmware/issues/97), [Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98), [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99), [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100), [Release card](https://github.com/redox-rpi/rpi-open-firmware/issues/101),
+[Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96), [Boot time](https://github.com/redox-rpi/rpi-open-firmware/issues/97), [Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98), [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99), [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100),
 [GPU, camera and video codecs](https://github.com/redox-rpi/rpi-open-firmware/issues/103).
 Decision record: [#18](https://github.com/redox-rpi/rpi-open-firmware/issues/18).
 
