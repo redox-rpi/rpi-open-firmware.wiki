@@ -89,7 +89,8 @@ steps. Details, with the memory map and the files on the card:
 | `config.txt` keys and filters | all | [the boot keys](Next-config-txt) |
 | tryboot (`[tryboot]` filter) | yes | [#91](https://github.com/redox-rpi/rpi-open-firmware/issues/91) |
 | Devicetree overlays | with parameters | [without parameters](Next-devicetree) |
-| Boot picture | rainbow square | [progress panel with steps](Next-boot-screen), steps from the OS through tag `0x000f0002` |
+| Boot picture | rainbow square (`disable_splash=1`: none) | [progress panel with steps](Next-boot-screen), steps from the OS through tag `0x000f0002` |
+| Custom boot picture or animation | – | [#92](https://github.com/redox-rpi/rpi-open-firmware/issues/92) |
 | HDMI mode | from EDID | [1080p60 fixed](Next-boot-screen) ([EDID: #76](https://github.com/redox-rpi/rpi-open-firmware/issues/76)) |
 | Audio over HDMI | yes | [#23](https://github.com/redox-rpi/rpi-open-firmware/issues/23) |
 | Framebuffer for the OS | yes | [yes](Next-mailbox) |
