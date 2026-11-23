@@ -122,11 +122,30 @@ No `start*.elf` and no `fixup*.dat` are read.
 - **Halt and reset**: PSCI in the armstub, a watchdog reset; after a halt
   the firmware stays off until GPIO 3 goes low ([Power](Next-power)).
 
-## What it does not do (yet)
+## Features compared
 
-- Network or USB boot: the SD card only.
-- HDMI modes: 1080p60 fixed, no EDID.
-- 3D: no V3D power or clock set-up.
-- Video codecs: the hardware decoders are driven by code inside Broadcom's
-  `start*.elf`; there is no open replacement.
-- Pi 4, 400 and 5: other chips, see [BCM2711](BCM2711-open-firmware).
+| Feature | Broadcom | Open Firmware Next |
+|---|---|---|
+| Boot from the SD card | yes | [yes](Next-bootcode-bin), SDHOST 4-bit, 50 MHz ([faster: #89](https://github.com/redox-rpi/rpi-open-firmware/issues/89)) |
+| Boot from USB | yes | [#87](https://github.com/redox-rpi/rpi-open-firmware/issues/87) |
+| Boot from the network | yes (3B+ from the ROM) | [#87](https://github.com/redox-rpi/rpi-open-firmware/issues/87) |
+| `config.txt` keys and filters | all | [the boot keys](Next-config-txt) |
+| tryboot (`[tryboot]` filter) | yes | – |
+| Devicetree overlays | with parameters | [without parameters](Next-devicetree) |
+| Boot picture | rainbow square | [progress panel with steps](Next-boot-screen), steps from the OS through tag `0x000f0002` |
+| HDMI mode | from EDID | [1080p60 fixed](Next-boot-screen) ([EDID: #76](https://github.com/redox-rpi/rpi-open-firmware/issues/76)) |
+| Audio over HDMI | yes | [#23](https://github.com/redox-rpi/rpi-open-firmware/issues/23) |
+| Framebuffer for the OS | yes | [yes](Next-mailbox) |
+| Mailbox property tags | many | [the set an OS on these boards asks](Next-mailbox) |
+| ARM clock changes | yes, with core voltage | [600–1200 MHz, no voltage control](Next-power) ([#72](https://github.com/redox-rpi/rpi-open-firmware/issues/72)) |
+| Temperature reading | yes | – |
+| Halt and wake on GPIO 3 | yes | [yes, PSCI `SYSTEM_OFF`](Next-power) |
+| Reset | watchdog | [PSCI `SYSTEM_RESET`, watchdog](Next-armstub8) |
+| 3D (V3D power, clock, GPU memory) | yes | – |
+| Video codecs | yes (inside `start*.elf`) | – |
+| Profiling counters for GPU and display | – | [tag `0x000f0001`](Next-mailbox) ([#66](https://github.com/redox-rpi/rpi-open-firmware/issues/66)) |
+| Open source | no (licence: unmodified files only) | [yes, GPLv2+](Next-bootcode-bin) |
+
+"–" means there is no page or issue for it.
+
+Pi 4, 400 and 5 have other chips: see [BCM2711](BCM2711-open-firmware).

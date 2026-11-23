@@ -66,31 +66,7 @@ clear), so an OS can tell.
 So "no Broadcom code after the Boot ROM" is reachable for booting,
 console and display; "100 % open" is not, because of the ROM.
 
-## Features compared
-
-| Feature | Broadcom | Open Firmware Next |
-|---|---|---|
-| Boot from the SD card | yes | [yes](Next-bootcode-bin), SDHOST 4-bit, 50 MHz ([faster: #89](https://github.com/redox-rpi/rpi-open-firmware/issues/89)) |
-| Boot from USB | yes | [#87](https://github.com/redox-rpi/rpi-open-firmware/issues/87) |
-| Boot from the network | yes (3B+ from the ROM) | [#87](https://github.com/redox-rpi/rpi-open-firmware/issues/87) |
-| `config.txt` keys and filters | all | [the boot keys](Next-config-txt) |
-| tryboot (`[tryboot]` filter) | yes | – |
-| Devicetree overlays | with parameters | [without parameters](Next-devicetree) |
-| Boot picture | rainbow square | [progress panel with steps](Next-boot-screen), steps from the OS through tag `0x000f0002` |
-| HDMI mode | from EDID | [1080p60 fixed](Next-boot-screen) ([EDID: #76](https://github.com/redox-rpi/rpi-open-firmware/issues/76)) |
-| Audio over HDMI | yes | [#23](https://github.com/redox-rpi/rpi-open-firmware/issues/23) |
-| Framebuffer for the OS | yes | [yes](Next-mailbox) |
-| Mailbox property tags | many | [the set an OS on these boards asks](Next-mailbox) |
-| ARM clock changes | yes, with core voltage | [600–1200 MHz, no voltage control](Next-power) ([#72](https://github.com/redox-rpi/rpi-open-firmware/issues/72)) |
-| Temperature reading | yes | – |
-| Halt and wake on GPIO 3 | yes | [yes, PSCI `SYSTEM_OFF`](Next-power) |
-| Reset | watchdog | [PSCI `SYSTEM_RESET`, watchdog](Next-armstub8) |
-| 3D (V3D power, clock, GPU memory) | yes | – |
-| Video codecs | yes (inside `start*.elf`) | – |
-| Profiling counters for GPU and display | – | [tag `0x000f0001`](Next-mailbox) ([#66](https://github.com/redox-rpi/rpi-open-firmware/issues/66)) |
-| Open source | no (licence: unmodified files only) | [yes, GPLv2+](Next-bootcode-bin) |
-
-"–" means there is no page or issue for it.
+Which features each firmware has: [Features compared](Open-Firmware-Next#features-compared).
 
 ## Other open VPU firmware
 
