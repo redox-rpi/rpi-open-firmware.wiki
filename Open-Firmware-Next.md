@@ -85,22 +85,39 @@ steps. Details, with the memory map and the files on the card:
 
 ## Features compared
 
-One row per area. Each area name links to its epic, which collects all
-present and future feature issues of the area; plans and ideas are there,
-not here.
+Each row links to its area epic. The epic collects all present and future
+feature issues of the area, so this table does not list single issues.
 
-| Area | Broadcom | Open Firmware Next |
-|---|---|---|
-| [Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96) | SD card, USB, network (3B+ from the ROM) | [SD card](Next-bootcode-bin), SDHOST 4-bit, 50 MHz |
-| [Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98) | all `config.txt` keys and filters, tryboot, overlays with parameters | [the boot keys and filters](Next-config-txt), [overlays without parameters](Next-devicetree) |
-| [Boot picture](https://github.com/redox-rpi/rpi-open-firmware/issues/94) | rainbow square (`disable_splash=1`: none) | [progress panel with steps](Next-boot-screen), steps from the OS through tag `0x000f0002` |
-| [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) | mode from EDID, framebuffer; audio through `start.elf` (VCHIQ), which Linux with KMS and Redox do not use: they drive the HDMI audio themselves | [1080p60 DVI, framebuffer for the OS](Next-boot-screen) |
-| [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) | many property tags | [the tags an OS on these boards asks](Next-mailbox), own tags for boot steps and profiling counters |
-| [Boot time](https://github.com/redox-rpi/rpi-open-firmware/issues/97) | – | [boot flow](#the-boot-step-by-step) |
-| [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) | ARM clock with core voltage, temperature sensor and throttling, halt and wake on GPIO 3, watchdog reset | [ARM clock 600–1200 MHz, halt, wake, PSCI reset](Next-power) |
-| [Release card](https://github.com/redox-rpi/rpi-open-firmware/issues/101) | – | [releases](https://github.com/redox-rpi/rpi-open-firmware/releases) |
-| 3D (V3D power, clock, GPU memory) | yes | – |
-| Video codecs | yes (inside `start*.elf`) | – |
-| Open source | no (licence: unmodified files only) | [yes, GPLv2+](Next-bootcode-bin) |
+| Feature | Broadcom | Open Firmware Next | Epic |
+|---|---|---|---|
+| Boot from the SD card | yes | [yes](Next-bootcode-bin), SDHOST 4-bit, 50 MHz | [Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96) |
+| Boot from USB | yes | – | [Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96) |
+| Boot from the network | yes (3B+ from the ROM) | – | [Boot sources](https://github.com/redox-rpi/rpi-open-firmware/issues/96) |
+| `config.txt` keys and filters | all | [the boot keys](Next-config-txt) | [Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98) |
+| tryboot (`[tryboot]` filter) | yes | – | [Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98) |
+| Devicetree overlays | with parameters | [without parameters](Next-devicetree) | [Configuration](https://github.com/redox-rpi/rpi-open-firmware/issues/98) |
+| Boot picture | rainbow square (`disable_splash=1`: none) | [progress panel with steps](Next-boot-screen), steps from the OS through tag `0x000f0002` | [Boot picture](https://github.com/redox-rpi/rpi-open-firmware/issues/94) |
+| Custom boot picture or animation | – | – | [Boot picture](https://github.com/redox-rpi/rpi-open-firmware/issues/94) |
+| HDMI mode | from EDID | [1080p60 fixed](Next-boot-screen) | [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
+| Audio over HDMI | yes, through `start.elf` (VCHIQ); Linux with KMS and Redox drive the HDMI audio themselves and do not use it | – | [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
+| Framebuffer for the OS | yes | [yes](Next-mailbox) | [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
+| Composite video (TV out) | yes (3B+ jack, Zero 2 W pads) | – | [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
+| DSI display | yes | – | [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
+| Mailbox property tags | many | [the set an OS on these boards asks](Next-mailbox) | [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) |
+| GPU memory split (`gpu_mem`) | yes | fixed: 32 MB for the VPU | [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) |
+| Profiling counters for GPU and display | – | [tag `0x000f0001`](Next-mailbox) | [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) |
+| Boot time to the OS | – | [boot flow](#the-boot-step-by-step) | [Boot time](https://github.com/redox-rpi/rpi-open-firmware/issues/97) |
+| ARM clock changes | yes, with core voltage | [600–1200 MHz, no voltage control](Next-power) | [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
+| Temperature reading and throttling | SoC sensor, tag `0x00030006`, throttles from about 80 °C | – (mailbox says max 85 °C, never throttled) | [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
+| Halt and wake on GPIO 3 | yes | [yes, PSCI `SYSTEM_OFF`](Next-power) | [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
+| Reset | watchdog | [PSCI `SYSTEM_RESET`, watchdog](Next-armstub8) | [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
+| Release card for 3B+ and Zero 2 W | – | [releases](https://github.com/redox-rpi/rpi-open-firmware/releases) | [Release card](https://github.com/redox-rpi/rpi-open-firmware/issues/101) |
+| 3D (V3D power, clock, GPU memory) | yes | – | – |
+| Video codecs | yes (inside `start*.elf`) | – | – |
+| Camera (CSI, `start_x.elf`) | yes | – | – |
+| Analog audio jack (3B+) | yes, through `start.elf` (VCHIQ); Linux and Redox drive the PWM themselves | – | – |
+| Open source | no (licence: unmodified files only) | [yes, GPLv2+](Next-bootcode-bin) | – |
+
+"–" in the Open Firmware Next column: not there; the epic has the ideas and plans.
 
 Pi 4, 400 and 5 have other chips: see [BCM2711](BCM2711-open-firmware).
