@@ -40,8 +40,7 @@ Overview, open work and rough cost: [Pi 4 / Pi 400](BCM2711-open-firmware).
 
 ## VideoCore VII: Pi 5, CM5 (BCM2712)
 
-No pages yet: the whole firmware is in the board's EEPROM, nothing of it
-on the card. See the tables below.
+The whole firmware is in the board's EEPROM, nothing of it on the card. See the tables below.
 
 ## Shared by VideoCore IV and VI
 
@@ -86,7 +85,7 @@ The boards themselves (chip, cores, memory, boot media):
 
 The Wi-Fi and Bluetooth firmware belongs to the Cypress/Infineon radio
 chip and is loaded by the operating system's driver, not by the boot
-firmware. redox-rpi has no Wi-Fi driver yet.
+firmware.
 
 ## Every closed piece and whether it can be replaced
 

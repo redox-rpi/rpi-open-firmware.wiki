@@ -30,8 +30,7 @@ One page per model with everything we know about its hardware:
   ([Open Firmware Next](Next-monitor#boot-selector-make-monitor1-chain_image)).
 - **Pi Zero 2 W:** USB Ethernet HATs with an RTL8152, network boot.
 - **Pi 400:** serial console on `ttyUSB1`, network boot from its EEPROM.
-- **Compute Module 5 with the IO board:** the maintainer has one; not set
-  up as a test board yet.
+- **Compute Module 5 with the IO board:** the maintainer has one.
 
 Notes:
 

@@ -37,6 +37,6 @@ Zero needs none.
 
 ## Ours
 
-Our own `armstub8` (PR #4, branch `armstub8`) is built from the same
+Our own `armstub8` is built from the same
 source and keeps the layout `start.elf` patches, so both firmwares can
 use it; see [our armstub8](Next-armstub8).

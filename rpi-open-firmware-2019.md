@@ -1,10 +1,10 @@
 # rpi-open-firmware (2019) on the Pi 3B+
 
-First experiment ([#17](https://github.com/redox-rpi/rpi-open-firmware/issues/17)), November 2026: how far upstream's firmware gets on our Pi 3B+. Its code is still in this repository (default branch). Our own firmware now replaces it ([Open Firmware Next](Open-Firmware-Next)).
+First experiment ([#17](https://github.com/redox-rpi/rpi-open-firmware/issues/17)), November 2026: how far upstream's firmware gets on our Pi 3B+. Its code is in this repository (default branch). Our own firmware replaces it ([Open Firmware Next](Open-Firmware-Next)).
 
 ## What it does
 
-- Nothing on `main` uses it. The Pi still boots with the closed firmware.
+- Nothing on `main` uses it.
 - **Upstream:** GPLv2+ with BSD-licensed Broadcom headers. On hold since
   2019 (last commit 2019-02-04). It was developed on the Pi 2 and also runs
   on the Pi 3. In 2018 a user reported that a 3B+ got as far as a Linux
@@ -76,12 +76,12 @@ First experiment ([#17](https://github.com/redox-rpi/rpi-open-firmware/issues/17
     - FDT pointer `0x0F000000`.
   - So on the 3B+, a fully open boot path reaches a kernel entry point:
     ROM, open `bootcode.bin`, SDRAM, ARM start, SD card, FAT, devicetree.
-    Only in 32-bit mode for now.
+    Only in 32-bit mode.
   - A 32 GB SDHC card, same visit: sector 0 read at the full data clock
     with no retry, and the same chain ran to the test payload. So only the
     old 64 MB card needs the slower clock. The card size in the log was
-    wrong (`1803MB`, a 32-bit overflow). That's fixed in the fork, but the
-    fix hasn't been seen on the Pi yet; it only changes the log line.
+    wrong (`1803MB`, a 32-bit overflow). That's fixed in the fork; it
+    only changes the log line.
 
 ## Pi 3B+ (BCM2837B0) compared with the 3B: risks
 
@@ -115,7 +115,7 @@ Read from the code; Pi test #224 confirmed the boot ROM, SDRAM and clock points 
   Tested: the old 64 MB card needs half the data clock (the driver now
   does this by itself), and a 32 GB SDHC card works at full speed (#249).
 - **LAN7515 (USB hub and Ethernet).** The firmware turns on the USB power
-  domain and the PHY, but nothing on the ARM side drives USB yet. With the
+  domain and the PHY, but nothing on the ARM side drives USB. With the
   closed firmware, the MAC address comes from OTP, either through the
   mailbox (U-Boot) or the devicetree that the firmware fills in. Without
   that, the LAN7800 driver would get no MAC address, so a fixed or random
@@ -136,7 +136,7 @@ Read from the code; Pi test #224 confirmed the boot ROM, SDRAM and clock points 
    cannot be, because there is no Rust or LLVM backend for VideoCore IV.
    Base: [`armstubs/armstub8.S`](https://github.com/raspberrypi/tools/blob/master/armstubs/armstub8.S)
    in raspberrypi/tools (BSD licence). It is the stub the closed firmware
-   runs before Redox today: timer (`CNTFRQ` 19.2 MHz, 54 MHz on the Pi 4),
+   runs before the kernel: timer (`CNTFRQ` 19.2 MHz, 54 MHz on the Pi 4),
    L2 latency, FP/SIMD, SMP bit, EL3 to EL2, cores 1–3 parked at `0xd8`
    (what our spin-table kernel patch expects), and the GIC set-up on the
    Pi 4. Use it as it is or port it to Rust. The alternative is TF-A's

@@ -3,7 +3,7 @@
 State of the discussion of 2026-11-11 (maintainer and firmware session).
 The firmware work (M2, M3) goes on with GCC regardless.
 
-## Decided so far
+## Decisions
 
 - 2026-11-11: a time-boxed TCC spike (integer subset, target
   `bootcode/fat.c`) runs in its own session.
@@ -65,9 +65,9 @@ unoptimised and the SD/FAT loop is CPU-bound.
 | Item | Effort | Needed for |
 |---|---|---|
 | ~~TCC's own linker for VC4~~ **done** (8e1c7814), with the firmware change above; Pi row 358 passed | — | dropping binutils |
-| Own freestanding `stdint.h`/`stdbool.h` in the fork (today newlib's) | 1 day | dropping newlib |
+| Own freestanding `stdint.h`/`stdbool.h` in the fork (instead of newlib's) | 1 day | dropping newlib |
 | Size and speed work: first cheap step done on branch `vc4-opt` (1.71× → 1.54×; on the Pi SD loads 2.56× → 2.22× GCC's time, [pi-tests report 371](https://github.com/redox-rpi/pi-tests/blob/main/reports/371.md)); the rest needs register allocation for locals | 1–2 weeks to about 1.3× GCC | the condition for moving to TCC (maintainer, 2026-11-12) |
-| `long long`, float, struct arguments | about 1 week | not used by `bootcode/` today |
+| `long long`, float, struct arguments | about 1 week | not used by `bootcode/` |
 | TCC for VC4 running on Redox on the Pi (Redox's TCC patches into the fork, after agreement) | days | building firmware on the Pi |
 | Upstream's C++ firmware (`firmware/*.cc`) | not possible: TCC compiles C only | only if we build upstream's firmware rather than our `bootcode/` |
 
@@ -87,7 +87,7 @@ unoptimised and the SD/FAT loop is CPU-bound.
 
 **Maintainer's decision (2026-11-12):** GCC stays the firmware compiler. The firmware moves to TCC only once TCC's code is close to GCC's in size and speed; until then TCC is the second compiler and cross-check (option C without the switch). Finding out what the closed binaries do comes first.
 
-## What we use today
+## What we use
 
 | Part | Tool |
 |---|---|
@@ -129,7 +129,7 @@ holding the C front end, the code generator, an assembler and a linker.
   timing-critical loops (SDRAM training) need a check.
 - The VPU's 16-lane vector unit stays assembler (GCC doesn't use it
   either).
-- Not checked yet: whether TCC's AArch64 assembler handles all that
+- Open: whether TCC's AArch64 assembler handles all that
   `armstub8.S` needs (system registers, `eret`).
 
 ## Sources for the VC4 instruction encoding

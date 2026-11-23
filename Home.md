@@ -21,7 +21,7 @@ Overview of all files, what each model boots with and every closed piece: [Broad
 |---|---|
 | **VideoCore IV**: Pi Zero 2 W, Pi 3B+ | [bootcode.bin](Broadcom-bootcode-bin) · [start.elf](Broadcom-start-elf) · [start_cd.elf](Broadcom-start_cd-elf) · [start_x.elf](Broadcom-start_x-elf) · [start_db.elf](Broadcom-start_db-elf) · [fixup.dat](Broadcom-fixup-dat) · [armstub8](Broadcom-armstub8) · [devicetree (3B+)](Broadcom-devicetree-3B-plus) · [mmc overlay](Broadcom-overlay-mmc) |
 | **VideoCore VI**: Pi 4, Pi 400 ([overview and open work](BCM2711-open-firmware)) | [pieeprom.bin](Broadcom-pieeprom-bin) · [recovery.bin](Broadcom-recovery-bin) · [start4.elf](Broadcom-start4-elf) · [fixup4.dat](Broadcom-fixup4-dat) · [armstub8-gic](Broadcom-armstub8-gic) |
-| **VideoCore VII**: Pi 5, CM5 | no pages yet (all in the EEPROM) |
+| **VideoCore VII**: Pi 5, CM5 | all in the EEPROM, see [Broadcom](Broadcom) |
 | Shared by IV and VI | [devicetree and overlays](Devicetree) (how they work) · [disable-bt overlay](Broadcom-overlay-disable-bt) · [licence](Broadcom-licence) |
 
 ## Hardware

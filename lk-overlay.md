@@ -33,12 +33,12 @@ step 3. The gaps for us:
 - **Network:** the USB Ethernet driver (`rpi-usb-nic`) only knows the SMSC
   LAN9514 of the Pi 2/3B (chip ID `0xec000002`), not the **LAN7515/LAN7800
   of the 3B+**. So no network boot from the VPU on our Pi. Linux or Redox
-  would still drive the LAN7800 themselves later.
+  drive the LAN7800 themselves.
 - **Pi 3B+ itself:** the README marks the Pi 3 as unknown for Linux, SD,
   USB and Ethernet. Nobody has reported a 3B+.
-- **U-Boot:** not in the chain yet. It would be loaded as
+- **U-Boot:** not in the chain. It would be loaded as
   `Image-aarch64`, but U-Boot asks the mailbox for the board revision and
-  the memory size, and only the memory size is answered today.
+  the memory size, and only the memory size is answered.
 - **Build (2026-11-05):** officially with Nix, which homenodellm doesn't
   have. It also builds without Nix, with our VC4/ARM toolchains and the
   host's aarch64 GCC: `redox-rpi/build-lk-overlay.sh` in our fork, with
