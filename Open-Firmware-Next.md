@@ -109,7 +109,7 @@ which collects all present and future feature issues of the area.
 | Profiling counters for GPU and display | – | [tag `0x000f0001`](Next-mailbox)<br>[Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) |
 | Boot time to the OS | – | [boot flow](#the-boot-step-by-step)<br>[Boot time](https://github.com/redox-rpi/rpi-open-firmware/issues/97) |
 | ARM clock changes | yes, with core voltage | [600–1200 MHz, no voltage control](Next-power)<br>[Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
-| Temperature reading and throttling | SoC sensor, tag `0x00030006`, throttles from about 80 °C | – (mailbox says max 85 °C, never throttled)<br>[Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
+| Temperature reading and throttling | SoC sensor, tag `0x00030006`, throttles from about 80 °C | [Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
 | Halt and wake on GPIO 3 | yes | [yes, PSCI `SYSTEM_OFF`](Next-power)<br>[Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
 | Reset | watchdog | [PSCI `SYSTEM_RESET`, watchdog](Next-armstub8)<br>[Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
 | 3D (V3D power, clock, GPU memory) | yes | [GPU, camera and video codecs](https://github.com/redox-rpi/rpi-open-firmware/issues/103) |
