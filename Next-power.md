@@ -40,7 +40,7 @@ PMIC that can switch the board off.
   875 MHz the ARM channel divides it by 2. The channel is held while PLLB
   relocks, so the cores stop for a moment; the generic timer runs on from
   the crystal. If PLLB does not lock, the old setting comes back.
-- No core voltage control yet, so no overclocking.
+- No core voltage control, so no overclocking.
 
 Other clocks keep the rate the firmware set: the VPU from PLLC
 (1000 MHz), SD card 50 MHz, EMMC and Ethernet from PLLC's PER channel.
