@@ -112,7 +112,6 @@ which collects all present and future feature issues of the area.
 | Temperature reading and throttling | SoC sensor, tag `0x00030006`, throttles from about 80 °C | – (mailbox says max 85 °C, never throttled)<br>[Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
 | Halt and wake on GPIO 3 | yes | [yes, PSCI `SYSTEM_OFF`](Next-power)<br>[Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
 | Reset | watchdog | [PSCI `SYSTEM_RESET`, watchdog](Next-armstub8)<br>[Power and clocks](https://github.com/redox-rpi/rpi-open-firmware/issues/100) |
-| Release card for 3B+ and Zero 2 W | – | [releases](https://github.com/redox-rpi/rpi-open-firmware/releases)<br>[Release card](https://github.com/redox-rpi/rpi-open-firmware/issues/101) |
 | 3D (V3D power, clock, GPU memory) | yes | [GPU, camera and video codecs](https://github.com/redox-rpi/rpi-open-firmware/issues/103) |
 | Video codecs | yes (inside `start*.elf`) | [GPU, camera and video codecs](https://github.com/redox-rpi/rpi-open-firmware/issues/103) |
 | Camera (CSI, `start_x.elf`) | yes | [GPU, camera and video codecs](https://github.com/redox-rpi/rpi-open-firmware/issues/103) |
