@@ -99,7 +99,7 @@ feature issues of the area, so this table does not list single issues.
 | Boot picture | rainbow square (`disable_splash=1`: none) | [progress panel with steps](Next-boot-screen), steps from the OS through tag `0x000f0002` | [Boot picture](https://github.com/redox-rpi/rpi-open-firmware/issues/94) |
 | Custom boot picture or animation | – | – | [Boot picture](https://github.com/redox-rpi/rpi-open-firmware/issues/94) |
 | HDMI mode | from EDID | [1080p60 fixed](Next-boot-screen) | [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
-| Audio over HDMI | yes | – | [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
+| Audio over HDMI | yes, through `start.elf` (VCHIQ); Linux with KMS and Redox drive the HDMI audio themselves and do not use it | – | [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
 | Framebuffer for the OS | yes | [yes](Next-mailbox) | [HDMI and display](https://github.com/redox-rpi/rpi-open-firmware/issues/95) |
 | Mailbox property tags | many | [the set an OS on these boards asks](Next-mailbox) | [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) |
 | Profiling counters for GPU and display | – | [tag `0x000f0001`](Next-mailbox) | [Mailbox and OS interface](https://github.com/redox-rpi/rpi-open-firmware/issues/99) |
