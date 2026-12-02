@@ -40,10 +40,57 @@ PMIC that can switch the board off.
   875 MHz the ARM channel divides it by 2. The channel is held while PLLB
   relocks, so the cores stop for a moment; the generic timer runs on from
   the crystal. If PLLB does not lock, the old setting comes back.
-- No core voltage control, so no overclocking.
+- No core voltage control, so no overclocking (see
+  [Core voltage](#core-voltage)).
 
 Other clocks keep the rate the firmware set: the VPU from PLLC
 (1000 MHz), SD card 50 MHz, EMMC and Ethernet from PLLC's PER channel.
+
+## Core voltage
+
+Both boards have a core regulator on the same bit-banged I²C bus,
+SDA GPIO 46 and SCL GPIO 47 (Broadcom's dt-blob calls them `SMPS_SDA` and
+`SMPS_SCL`). Our firmware reads them with the monitor's `i2cscan` and
+`i2cr`, but writes neither of them, so the core runs at the regulator's
+power-on value.
+
+| | Pi Zero 2 W | Pi 3B+ |
+|---|---|---|
+| Regulator | onsemi NCP6343X (single buck) | MaxLinear MxL7704 (4 bucks + LDO), buck 4 |
+| I²C address | `0x1C` | `0x1D` |
+| Voltage register | `0x11` PROG: bit 7 enable, bits 6..0 = 600 mV + n × 6.25 mV | `0x14`: 6.25 mV per step |
+| At power-on | `E4` = 1.225 V | `C0` = 1.200 V |
+| Broadcom's firmware sets | 1.25 V at 600 MHz, 1.25625 V at 1000 MHz | `D9` = 1.35625 V for 1400 MHz |
+
+**NCP6343X registers at power-on** (Zero 2 W, read with `i2cr 1C <reg> 1`;
+they match the datasheet's NCP6343X factory configuration):
+
+| Register | Value | Meaning |
+|---|---|---|
+| `0x01` INTSEN | `01` | power good |
+| `0x11` PROG | `E4` | enabled, 1.225 V |
+| `0x12` PGOOD | `00` | |
+| `0x13` TIME | `19` | voltage up 6.25 mV per 0.166 ms, down 6.25 mV per 2.666 ms |
+| `0x14` COMMAND | `00` | Auto mode: PFM at light load, DVS in Auto mode |
+| `0x15` MODULE | `80` | all output stages |
+| `0x16` LIMCONF | `E3` | factory limits |
+
+A raise is a write to PROG; the regulator ramps on its own at the TIME
+rate, so 1.225 → 1.25625 V (5 steps) takes under 1 ms.
+
+**Broadcom's voltages on the Zero 2 W**, read from Redox on Broadcom's
+firmware through `/scheme/rpi-firmware/voltages` (redox-rpi experiment
+`voltages`, mailbox tags `0x00030003`, `0x00030005`, `0x00030008`; values
+in µV):
+
+| ARM clock | core | sdram_c / sdram_p / sdram_i |
+|---|---|---|
+| 600 MHz (idle, Broadcom lowers the clock on its own) | 1250000 | 1200000 |
+| 1000 MHz (idle and with four busy cores) | 1256250 | 1250000 |
+
+The core's minimum and maximum are 1250000 and 1256250: Broadcom's firmware
+never runs the Zero 2 W's core below 1.25 V, and adds one step for
+1000 MHz.
 
 ## Temperature and throttling
 

@@ -110,7 +110,8 @@ already: [Open Firmware Next](Open-Firmware-Next),
 
 1. Starts ThreadX on both VPU cores and its drivers.
 2. Reads `config.txt` (and `cmdline.txt`), sets clocks and voltages
-   (on the 3B+ through the MxL7704 power chip over I2C).
+   (on the 3B+ through the MxL7704 power chip, on the Zero 2 W through the
+   NCP6343X core regulator, both over I2C: [Core voltage](Next-power#core-voltage)).
 3. Sets up HDMI and a first framebuffer, shows the rainbow splash
    (unless `disable_splash=1`).
 4. Loads the devicetree, applies the overlays and `dtparam`s, and fills in

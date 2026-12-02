@@ -20,7 +20,7 @@ One page per model with everything we know about its hardware:
 | Interrupts | BCM2835 interrupt controller | BCM2836 per-core block + BCM2835 controller | BCM2836 per-core block + BCM2835 controller | GIC-400 | GIC-400 |
 | Boot media | SD card, USB device mode | SD card, USB device mode | SD card, USB, network (in the Boot ROM) | SD card, USB, network (EEPROM bootloader) | SD card or eMMC (CM5), USB, NVMe, network (EEPROM bootloader) |
 | SD controllers | SDHOST and Arasan (EMMC) | SDHOST and Arasan | SDHOST and Arasan | EMMC2 | SDHCI in the BCM2712 |
-| Power chip | none (discrete regulators) | none (discrete regulators) | MaxLinear MxL7704 | not checked | Renesas DA9091 |
+| Power chip | none (discrete regulators) | onsemi NCP6343X core regulator on I²C `0x1C` ([details](Next-power#core-voltage)) | MaxLinear MxL7704 on I²C `0x1D` | not checked | Renesas DA9091 |
 
 ## Our test hardware
 
