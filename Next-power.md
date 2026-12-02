@@ -92,6 +92,18 @@ The core's minimum and maximum are 1250000 and 1256250: Broadcom's firmware
 never runs the Zero 2 W's core below 1.25 V, and adds one step for
 1000 MHz.
 
+**What Broadcom's firmware does with the NCP6343X** (behaviour):
+
+- At boot it sets forced PWM (COMMAND bit 7), so the regulator never
+  runs in PFM, and writes LIMCONF with its two top bits set (the
+  power-on value already has them). TIME and MODULE stay as they are. It
+  sets no voltage at that point; the first one comes with the first clock
+  setting.
+- A voltage is a write of PROG with the EN bit kept, the code rounded up
+  to the next 6.25 mV step. No readback, and no wait for the ramp.
+- On a clock change it raises the voltages before the clocks go up and
+  lowers them after the clocks went down.
+
 ## Temperature and throttling
 
 - **Sensor:** the SoC sensor at `0x7e212000`, read as Linux's
