@@ -85,12 +85,15 @@ in µV):
 
 | ARM clock | core | sdram_c / sdram_p / sdram_i |
 |---|---|---|
-| 600 MHz (idle, Broadcom lowers the clock on its own) | 1250000 | 1200000 |
+| 600 MHz (idle, after the OS asked for a lower ARM clock) | 1250000 | 1200000 |
 | 1000 MHz (idle and with four busy cores) | 1256250 | 1250000 |
 
 The core's minimum and maximum are 1250000 and 1256250: Broadcom's firmware
 never runs the Zero 2 W's core below 1.25 V, and adds one step for
-1000 MHz.
+1000 MHz. Broadcom's firmware does not lower the ARM clock on its own:
+when no OS asks for a lower clock, it stays at 1000 MHz and 1.25625 V,
+idle and under load (Pi test 773: 4 h of load and idle, 240 samples,
+no change).
 
 **What Broadcom's firmware does with the NCP6343X** (behaviour):
 
