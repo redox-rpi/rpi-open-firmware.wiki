@@ -95,6 +95,20 @@ when no OS asks for a lower clock, it stays at 1000 MHz and 1.25625 V,
 idle and under load (Pi test 773: 4 h of load and idle, 240 samples,
 no change).
 
+**Broadcom's clock route on the Zero 2 W** (Pi test 778, register dumps
+with the OS asking for 600 and 1000 MHz):
+
+| | 600 MHz | 1000 MHz |
+|---|---|---|
+| core / SDRAM | 1.25000 V / 1.20 V | 1.25625 V / 1.25 V |
+| PLLB | 1200 MHz: ndiv 62, frac 0x80000, no prescaler | 2000 MHz: ndiv 52, frac 0x15556, x2 prescaler (ANA1 0x144000) |
+| ARM channel divider | /2 | /2 |
+| other clocks | PLLA 2250, PLLC 2000 MHz, VPU divider 4, V3D 250 MHz | PLLA 2400, PLLC 2400 MHz, VPU divider 3, V3D 300 MHz |
+
+Broadcom changes the ARM clock by relocking PLLB and keeps the ARM
+channel divider at /2; it raises the core clocks with the ARM clock.
+It does not lower the clock on its own; the OS asks for it.
+
 **What Broadcom's firmware does with the NCP6343X** (behaviour):
 
 - At boot it sets forced PWM (COMMAND bit 7), so the regulator never
